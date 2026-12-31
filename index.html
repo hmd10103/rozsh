@@ -304,6 +304,46 @@ section[id],details[id],.workspace{scroll-margin-top:98px}
  .chip{padding-inline:14px}
  .foot-grid,.foot-links{max-width:100%}
 }
+
+/* ===== NOVISTA-style compact header: logo | hamburger | language capsule | palette ===== */
+header{position:sticky}
+.nav{flex-wrap:nowrap;gap:10px;padding:9px 0;align-items:center}
+header .logo-mark{width:56px;height:44px;border-radius:13px}
+.logo{font-size:1.25rem;flex:0 0 auto}
+.logo small{display:none}
+.menu-btn{display:grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;font-size:1.15rem;flex:0 0 auto;margin:0}
+.lang-switch{display:flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--card) 72%,transparent);flex:0 0 auto}
+.lang-switch button{border:0;background:transparent;color:var(--muted);font-family:inherit;font-weight:800;font-size:.9rem;padding:8px 14px;border-radius:999px;cursor:pointer;line-height:1.2}
+.lang-switch button.active{background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;box-shadow:0 6px 18px rgba(139,92,246,.45)}
+.palette-wrap{position:relative;flex:0 0 auto;margin-inline-start:auto}
+.palette-btn{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:1.15rem}
+.palette-pop{display:none;position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:60;gap:8px;padding:12px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(16px);box-shadow:var(--shadow)}
+.palette-pop.open{display:flex;animation:cardIn .25s ease both}
+.palette-pop .swatch{width:30px;height:30px;flex:0 0 auto}
+.nav-links{display:none;position:absolute;top:calc(100% + 8px);inset-inline-start:14px;z-index:60;width:min(340px,calc(100vw - 28px));flex-direction:column;gap:4px;margin:0;padding:10px;border-radius:22px;background:color-mix(in srgb,var(--card) 96%,transparent);backdrop-filter:blur(18px);box-shadow:var(--shadow)}
+.nav-links.open{display:flex;animation:cardIn .3s cubic-bezier(.2,.8,.25,1) both}
+.nav-links a{padding:13px 16px;font-size:1.02rem;border-radius:15px}
+.nav-links .mode-row{display:flex;align-items:center;gap:10px;width:100%;padding:13px 16px;border:0;border-top:1px solid var(--line);border-radius:0 0 15px 15px;background:transparent;color:var(--text);font-family:inherit;font-weight:800;font-size:1rem;cursor:pointer;text-align:start}
+section[id],details[id],.workspace{scroll-margin-top:82px}
+@media(max-width:900px){
+ .nav{flex-wrap:nowrap;gap:7px;padding:8px 0}
+ header .logo-mark{width:42px;height:34px;border-radius:10px}
+ .logo{gap:7px;font-size:1.05rem;letter-spacing:1px}
+ .menu-btn{width:40px;height:40px;min-width:40px;margin:0}
+ .lang-switch button{padding:7px 10px;font-size:.82rem}
+ .palette-btn{width:40px;height:40px;min-width:40px}
+ section[id],details[id],.workspace{scroll-margin-top:72px}
+}
+@media(max-width:430px){
+ .wrap{padding:0 10px}
+ .nav{gap:5px}
+ header .logo-mark{width:38px;height:31px}
+ .logo{font-size:.98rem;gap:5px}
+ .menu-btn{width:37px;height:37px;min-width:37px}
+ .lang-switch{padding:2px}
+ .lang-switch button{padding:6px 8px;font-size:.78rem}
+ .palette-btn{width:37px;height:37px;min-width:37px}
+}
 </style>
 </head>
 <body>
@@ -319,17 +359,21 @@ section[id],details[id],.workspace{scroll-margin-top:98px}
     <a href="#ai" data-ar="ذكاء اصطناعي" data-en="AI tools">ذكاء اصطناعي</a>
     <a href="#privacy" data-ar="الخصوصية" data-en="Privacy">الخصوصية</a>
     <a href="#contact" data-ar="تواصل" data-en="Contact">تواصل</a>
+    <button class="mode-row" id="modeBtn" type="button" aria-label="Toggle light or dark mode"><span class="mode-ic">☀️</span><span data-ar="الوضع الفاتح / الداكن" data-en="Light / dark mode">الوضع الفاتح / الداكن</span></button>
   </nav>
   <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="navLinks">☰</button>
-  <div class="controls">
-    <div class="swatches" role="group" aria-label="Theme color">
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" data-set-lang="ar">العربية</button>
+    <button type="button" data-set-lang="en">English</button>
+  </div>
+  <div class="palette-wrap">
+    <button class="icon-btn palette-btn" id="paletteBtn" type="button" aria-label="Theme colors" aria-expanded="false" aria-controls="palettePop"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="9" r="1.6" fill="#ec4899"/><circle cx="15.5" cy="9" r="1.6" fill="#22d3ee"/><circle cx="9" cy="15.5" r="1.6" fill="#f5c451"/><circle cx="15" cy="15" r="1.6" fill="#8b5cf6"/></svg></button>
+    <div class="swatches palette-pop" id="palettePop" role="group" aria-label="Theme color">
       <button class="swatch" data-set-theme="violet" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)" aria-label="Violet"></button>
       <button class="swatch" data-set-theme="teal" style="background:linear-gradient(135deg,#0ea5a4,#22d3ee)" aria-label="Teal"></button>
       <button class="swatch" data-set-theme="sunset" style="background:linear-gradient(135deg,#f97316,#ec4899)" aria-label="Sunset"></button>
       <button class="swatch" data-set-theme="royal" style="background:linear-gradient(135deg,#3b82f6,#8b5cf6)" aria-label="Royal blue"></button>
     </div>
-    <button class="icon-btn" id="modeBtn" type="button" aria-label="Toggle light or dark mode">☀️</button>
-    <button class="icon-btn" id="langBtn" type="button">EN</button>
   </div>
 </div></header>
 <main id="top">
@@ -958,7 +1002,7 @@ function applyLang(){
   document.title=window.ROZSH_TITLE||(lang==="ar"?"ROZSH — أدواتك الذكية بخصوصية كاملة":"ROZSH — Smart tools, fully private");
   $$("[data-ar]").forEach(el=>{el.textContent=lang==="ar"?el.dataset.ar:el.dataset.en});
   $$("[data-ph-ar]").forEach(el=>{el.placeholder=lang==="ar"?el.dataset.phAr:el.dataset.phEn});
-  $("#langBtn").textContent=lang==="ar"?"EN":"عربي";
+  $$("[data-set-lang]").forEach(b=>b.classList.toggle("active",b.dataset.setLang===lang));
   renderCards();updateWordCount();
   const active=$(".panel.active");
   if(active&&$("#workspace").classList.contains("open")){
@@ -967,10 +1011,7 @@ function applyLang(){
       $("#wsDesc").textContent=lang==="ar"?tool.dar:tool.den}
   }
 }
-$("#langBtn").addEventListener("click",()=>{
-  if(window.ROZSH_ALT_URL){localStorage.setItem("rozsh-lang",lang==="ar"?"en":"ar");location.href=window.ROZSH_ALT_URL;return}
-  lang=lang==="ar"?"en":"ar";localStorage.setItem("rozsh-lang",lang);applyLang();
-});
+$$("[data-set-lang]").forEach(b=>b.addEventListener("click",()=>{const target=b.dataset.setLang;if(target===lang)return;if(window.ROZSH_ALT_URL){localStorage.setItem("rozsh-lang",target);location.href=window.ROZSH_ALT_URL;return}lang=target;localStorage.setItem("rozsh-lang",lang);applyLang();}));
 function applyTheme(name){
   document.documentElement.dataset.theme=name;
   localStorage.setItem("rozsh-theme",name);
@@ -980,7 +1021,7 @@ $$("[data-set-theme]").forEach(b=>b.addEventListener("click",()=>applyTheme(b.da
 function applyMode(mode){
   document.documentElement.dataset.mode=mode;
   localStorage.setItem("rozsh-mode",mode);
-  $("#modeBtn").textContent=mode==="dark"?"☀️":"🌙";
+  const mic=$("#modeBtn .mode-ic");if(mic)mic.textContent=mode==="dark"?"☀️":"🌙";
 }
 $("#modeBtn").addEventListener("click",()=>{
   applyMode(document.documentElement.dataset.mode==="dark"?"light":"dark");
@@ -995,6 +1036,11 @@ if(window.ROZSH_TOOL)openTool(window.ROZSH_TOOL);
 const menuBtn=$("#menuBtn"),navLinks=$("#navLinks");
 if(menuBtn&&navLinks){menuBtn.addEventListener("click",()=>{const open=navLinks.classList.toggle("open");menuBtn.setAttribute("aria-expanded",open);menuBtn.textContent=open?"✕":"☰"});
 navLinks.addEventListener("click",e=>{if(e.target.closest("a")){navLinks.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");menuBtn.textContent="☰"}})}
+
+const paletteBtn=$("#paletteBtn"),palettePop=$("#palettePop");
+if(paletteBtn&&palettePop){paletteBtn.addEventListener("click",e=>{e.stopPropagation();const open=palettePop.classList.toggle("open");paletteBtn.setAttribute("aria-expanded",open)});
+palettePop.addEventListener("click",()=>{palettePop.classList.remove("open");paletteBtn.setAttribute("aria-expanded","false")});
+document.addEventListener("click",e=>{if(!e.target.closest(".palette-wrap")){palettePop.classList.remove("open");paletteBtn.setAttribute("aria-expanded","false")}})}
 </script>
 </body>
 </html>
