@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="violet" data-mode="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>404 | ROZSH</title><meta name="robots" content="noindex"><meta name="theme-color" content="#8b5cf6">
+<html lang="ar" dir="rtl" data-theme="violet" data-mode="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0b0a14"><style>html{background:#0b0a14;color-scheme:dark}html[data-mode="light"]{background:#f5f4fb;color-scheme:light}body{background:#0b0a14}html[data-mode="light"] body{background:#f5f4fb}</style><script>(function(){var d=document.documentElement;try{var m=localStorage.getItem("rozsh-mode"),t=localStorage.getItem("rozsh-theme");d.dataset.mode=(m==="light"||m==="dark")?m:"dark";d.dataset.theme=["violet","teal","sunset","royal"].indexOf(t)>-1?t:"violet"}catch(e){d.dataset.mode="dark";d.dataset.theme="violet"}d.style.backgroundColor=d.dataset.mode==="light"?"#f5f4fb":"#0b0a14";d.style.colorScheme=d.dataset.mode;var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=d.dataset.mode==="light"?"#f5f4fb":"#0b0a14";})();</script>
+<title>404 | ROZSH</title><meta name="robots" content="noindex">
 <link rel="manifest" href="/manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/rozsh.css?v=2027.2"></head>
+<link rel="stylesheet" href="/assets/rozsh.css?v=2027.4"></head>
 <body><div class="glow" aria-hidden="true"></div>
 <header><div class="wrap nav">
   <a class="logo" href="/#top" aria-label="ROZSH">
@@ -15,14 +15,16 @@
     <a href="/#tools" data-ar="الأدوات" data-en="Tools">الأدوات</a>
     <a href="/#ai" data-ar="ذكاء اصطناعي" data-en="AI tools">ذكاء اصطناعي</a>
     <a href="/privacy/" data-href-ar="/privacy/" data-href-en="/en/privacy/" data-ar="الخصوصية" data-en="Privacy">الخصوصية</a>
+    <a href="/terms/" data-href-ar="/terms/" data-href-en="/en/terms/" data-ar="الشروط" data-en="Terms">الشروط</a>
     <a href="/contact/" data-href-ar="/contact/" data-href-en="/en/contact/" data-ar="تواصل" data-en="Contact">تواصل</a>
-    <button class="mode-row" id="modeBtn" type="button" aria-label="Toggle light or dark mode"><span class="mode-ic">☀️</span><span data-ar="الوضع الفاتح / الداكن" data-en="Light / dark mode">الوضع الفاتح / الداكن</span></button>
+    <button class="mode-row" id="modeBtn" data-mode-toggle type="button" aria-label="Toggle light or dark mode"><span class="mode-ic">☀️</span><span data-ar="الوضع الفاتح / الداكن" data-en="Light / dark mode">الوضع الفاتح / الداكن</span></button>
   </nav>
   <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="navLinks">☰</button>
   <div class="lang-switch" role="group" aria-label="Language">
     <button type="button" data-set-lang="ar" class="active">العربية</button>
     <button type="button" data-set-lang="en">English</button>
   </div>
+  <button class="icon-btn mode-toggle-btn" id="modeToggleBtn" type="button" data-mode-toggle aria-label="التبديل إلى الوضع النهاري" title="التبديل إلى الوضع النهاري" aria-pressed="true"><svg class="mode-icon mode-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="mode-icon mode-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   <div class="palette-wrap">
     <button class="icon-btn palette-btn" id="paletteBtn" type="button" aria-label="Theme colors" aria-expanded="false" aria-controls="palettePop"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="9" r="1.6" fill="#ec4899"/><circle cx="15.5" cy="9" r="1.6" fill="#22d3ee"/><circle cx="9" cy="15.5" r="1.6" fill="#f5c451"/><circle cx="15" cy="15" r="1.6" fill="#8b5cf6"/></svg></button>
     <div class="swatches palette-pop" id="palettePop" role="group" aria-label="Theme color">
@@ -46,11 +48,12 @@
     <nav class="foot-links">
       <a href="/#tools" data-ar="الأدوات" data-en="Tools">الأدوات</a>
       <a href="/#ai" data-ar="ذكاء اصطناعي قادم" data-en="Upcoming AI">ذكاء اصطناعي قادم</a>
-      <a href="/privacy/" data-href-ar="/privacy/" data-href-en="/en/privacy/" data-ar="الخصوصية والشروط" data-en="Privacy &amp; terms">الخصوصية والشروط</a>
+      <a href="/privacy/" data-href-ar="/privacy/" data-href-en="/en/privacy/" data-ar="الخصوصية" data-en="Privacy">الخصوصية</a>
+      <a href="/terms/" data-href-ar="/terms/" data-href-en="/en/terms/" data-ar="الشروط" data-en="Terms">الشروط</a>
       <a href="/contact/" data-href-ar="/contact/" data-href-en="/en/contact/" data-ar="تواصل" data-en="Contact">تواصل</a>
     </nav>
   </div>
   <p class="preview-note" data-ar="كل أداة لها صفحة مستقلة بالعربية والإنجليزية، والمعالجة تتم داخل متصفحك دون رفع ملفات." data-en="Every tool has its own page in Arabic and English, and processing happens in your browser with no uploads.">كل أداة لها صفحة مستقلة بالعربية والإنجليزية، والمعالجة تتم داخل متصفحك دون رفع ملفات.</p>
   <p>© <span id="year">2027</span> ROZSH</p>
-</div></footer><script>window.ROZSH_LANG="ar";window.ROZSH_ALT_URL="/en/";</script><script src="/assets/rozsh-header.js?v=2027.2"></script>
+</div></footer><script>window.ROZSH_LANG="ar";window.ROZSH_ALT_URL="/en/";</script><script src="/assets/rozsh-header.js?v=2027.4"></script>
 </body></html>
