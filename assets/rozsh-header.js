@@ -14,8 +14,17 @@
   }
   function applyMode(mode){
     document.documentElement.dataset.mode=mode;store("rozsh-mode",mode);
+    document.documentElement.style.backgroundColor=mode==="light"?"#f5f4fb":"#0b0a14";
+    document.documentElement.style.colorScheme=mode;
+    var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=mode==="light"?"#f5f4fb":"#0b0a14";
     var ic=document.querySelector("#modeBtn .mode-ic");
     if(ic)ic.textContent=mode==="dark"?"☀️":"🌙";
+    var label=mode==="dark"?(lang==="en"?"Switch to light mode":"التبديل إلى الوضع النهاري"):(lang==="en"?"Switch to dark mode":"التبديل إلى الوضع الليلي");
+    document.querySelectorAll("[data-mode-toggle]").forEach(function(btn){
+      btn.setAttribute("aria-label",label);
+      btn.setAttribute("aria-pressed",mode==="dark"?"true":"false");
+      if(btn.id==="modeToggleBtn")btn.title=label;
+    });
   }
   document.querySelectorAll("[data-set-lang]").forEach(function(b){
     b.classList.toggle("active",b.dataset.setLang===lang);
@@ -28,9 +37,10 @@
   document.querySelectorAll("[data-set-theme]").forEach(function(b){
     b.addEventListener("click",function(){applyTheme(b.dataset.setTheme)});
   });
-  var modeBtn=document.getElementById("modeBtn");
-  if(modeBtn)modeBtn.addEventListener("click",function(){
-    applyMode(document.documentElement.dataset.mode==="dark"?"light":"dark");
+  document.querySelectorAll("[data-mode-toggle]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      applyMode(document.documentElement.dataset.mode==="dark"?"light":"dark");
+    });
   });
   var menuBtn=document.getElementById("menuBtn"),navLinks=document.getElementById("navLinks");
   if(menuBtn&&navLinks){
@@ -69,6 +79,7 @@
   if(year)year.textContent=2027;
   applyTheme(read("rozsh-theme")||"violet");
   applyMode(read("rozsh-mode")||"dark");
+  requestAnimationFrame(function(){document.documentElement.classList.add("mode-ready")});
 })();
 
 /* Back to top button (NOVISTA-style, all pages) */

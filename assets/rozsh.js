@@ -561,14 +561,25 @@ function applyTheme(name){
 $$("[data-set-theme]").forEach(b=>b.addEventListener("click",()=>applyTheme(b.dataset.setTheme)));
 function applyMode(mode){
   document.documentElement.dataset.mode=mode;
+  document.documentElement.style.backgroundColor=mode==="light"?"#f5f4fb":"#0b0a14";
+  document.documentElement.style.colorScheme=mode;
+  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=mode==="light"?"#f5f4fb":"#0b0a14";
   localStorage.setItem("rozsh-mode",mode);
   const mic=$("#modeBtn .mode-ic");if(mic)mic.textContent=mode==="dark"?"☀️":"🌙";
+  const isEn=document.documentElement.lang==="en";
+  const label=mode==="dark"?(isEn?"Switch to light mode":"التبديل إلى الوضع النهاري"):(isEn?"Switch to dark mode":"التبديل إلى الوضع الليلي");
+  $$("[data-mode-toggle]").forEach(btn=>{
+    btn.setAttribute("aria-label",label);
+    btn.setAttribute("aria-pressed",mode==="dark"?"true":"false");
+    if(btn.id==="modeToggleBtn")btn.title=label;
+  });
 }
-$("#modeBtn").addEventListener("click",()=>{
+$$("[data-mode-toggle]").forEach(btn=>btn.addEventListener("click",()=>{
   applyMode(document.documentElement.dataset.mode==="dark"?"light":"dark");
-});
+}));
 applyTheme(localStorage.getItem("rozsh-theme")||"violet");
 applyMode(localStorage.getItem("rozsh-mode")||"dark");
+requestAnimationFrame(()=>document.documentElement.classList.add("mode-ready"));
 $("#year").textContent=2027;
 applyLang();
 genPassword();
