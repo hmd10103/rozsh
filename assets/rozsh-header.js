@@ -70,3 +70,18 @@
   applyTheme(read("rozsh-theme")||"violet");
   applyMode(read("rozsh-mode")||"dark");
 })();
+
+/* Back to top button (NOVISTA-style, all pages) */
+(function(){
+ if(document.querySelector('.to-top'))return;
+ var b=document.createElement('button');b.type='button';b.className='to-top';b.textContent='↑';
+ var en=document.documentElement.lang==='en';
+ b.setAttribute('aria-label',en?'Back to top':'الصعود للأعلى');b.title=en?'Back to top':'الصعود للأعلى';
+ document.body.appendChild(b);
+ function onScroll(){b.classList.toggle('show',window.scrollY>420)}
+ window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ b.addEventListener('click',function(){
+   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+ });
+})();

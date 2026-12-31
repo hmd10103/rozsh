@@ -2,7 +2,7 @@
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let lang=window.ROZSH_LANG||localStorage.getItem("rozsh-lang")||"ar";
-const ROZSH_SLUGS={compress:"image-compress",convert:"image-convert",resize:"image-resize",crop:"image-crop",pdfmerge:"pdf-merge",pdfsplit:"pdf-split",imgpdf:"images-to-pdf",qr:"qr-generator",password:"password-generator",whatsapp:"whatsapp-link",signature:"e-signature",wordcount:"word-counter"};
+const ROZSH_SLUGS={compress:"image-compress",convert:"image-convert",resize:"image-resize",crop:"image-crop",pdfmerge:"pdf-merge",pdfsplit:"pdf-split",imgpdf:"images-to-pdf",qr:"qr-generator",password:"password-generator",whatsapp:"whatsapp-link",signature:"e-signature",wordcount:"word-counter",invoice:"invoice-generator",cv:"cv-builder",memory:"memory-game",game2048:"2048-game",snake:"snake-game",tictactoe:"tic-tac-toe",sudoku:"sudoku",reaction:"reaction-test",ocr:"ocr",summarize:"text-summarizer",speech:"speech-to-text",bgremove:"background-remover",unit:"unit-converter",age:"age-calculator",color:"color-converter",json:"json-formatter",base64:"base64-converter",uuid:"uuid-generator",pdfcompress:"pdf-compress"};
 const t=(ar,en)=>lang==="ar"?ar:en;
 const ICONS={
  compress:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5"/></svg>',
@@ -18,6 +18,13 @@ const ICONS={
  wa:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 0-16.6 4.6L3 21l4.5-1.3A9 9 0 0 0 21 12z"/><path d="M9 9.5c.5 2.5 3 5 5.5 5.5l1-1.5 2.5 1c-.3 1.5-1.5 2-3 1.8C10 15.5 8.5 14 7.7 9c-.2-1.5.3-2.7 1.8-3l1 2.5z" fill="#fff" stroke="none"/></svg>',
  sig:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-7 5-10 6-10s-1 7 1 7 3-5 5-5 1 4 3 4h3"/><path d="M3 21h18"/></svg>',
  text:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>',
+ invoice:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>',
+ cv:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>',
+ game:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="11" r=".5" fill="#fff"/><circle cx="18.5" cy="14" r=".5" fill="#fff"/></svg>',
+ unit:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>',
+ age:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ color:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="#fff"/><circle cx="15.5" cy="9" r="1" fill="#fff"/><circle cx="10" cy="16" r="1" fill="#fff"/></svg>',
+ code:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg>',
  ai:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>'
 };
 const TOOLS=[
@@ -28,32 +35,47 @@ const TOOLS=[
  {id:"pdfmerge",cat:"pdf",icon:"merge",c1:"#ef4444",c2:"#f97316",ar:"دمج PDF",en:"Merge PDF",dar:"اجمع عدة ملفات PDF في ملف واحد.",den:"Combine several PDFs into one file.",kw:"دمج pdf merge combine"},
  {id:"pdfsplit",cat:"pdf",icon:"split",c1:"#f43f5e",c2:"#8b5cf6",ar:"تقسيم PDF",en:"Split PDF",dar:"استخرج صفحات محددة في ملف جديد.",den:"Extract chosen pages into a new file.",kw:"تقسيم استخراج صفحات pdf split extract"},
  {id:"imgpdf",cat:"pdf",icon:"imgpdf",c1:"#0ea5a4",c2:"#22d3ee",ar:"صور إلى PDF",en:"Images to PDF",dar:"حوّل صورك إلى ملف PDF مرتب.",den:"Turn your images into a tidy PDF.",kw:"صور pdf images convert"},
- {id:"pdfcompress",cat:"pdf",icon:"pdf",c1:"#64748b",c2:"#94a3b8",ar:"ضغط PDF",en:"Compress PDF",dar:"تقليل حجم ملفات PDF — قيد التجهيز بصدق، لن نعرض نتيجة وهمية.",den:"Reducing PDF size — honestly in preparation; no fake results.",kw:"ضغط pdf compress",soon:true},
+ {id:"pdfcompress",cat:"pdf",icon:"pdf",c1:"#dc2626",c2:"#7c3aed",ar:"ضغط PDF",en:"Compress PDF",dar:"قلّل حجم PDF بجودة تختارها، دون نتيجة أكبر من الأصل.",den:"Shrink PDFs at a quality you choose, never larger than the original.",kw:"ضغط pdf compress"},
  {id:"qr",cat:"gen",icon:"qr",c1:"#111827",c2:"#374151",ar:"مولد QR",en:"QR generator",dar:"أنشئ رمز QR لأي رابط أو نص وحمّله PNG.",den:"Create a QR code for any link or text, download as PNG.",kw:"qr رمز باركود"},
  {id:"password",cat:"gen",icon:"key",c1:"#7c3aed",c2:"#06b6d4",ar:"مولد كلمة سر",en:"Password generator",dar:"كلمات سر قوية عشوائية من جهازك.",den:"Strong random passwords generated on your device.",kw:"كلمة سر باسورد password"},
  {id:"whatsapp",cat:"gen",icon:"wa",c1:"#16a34a",c2:"#22c55e",ar:"رابط واتساب",en:"WhatsApp link",dar:"رابط محادثة مباشر برقم ورسالة جاهزة.",den:"Direct chat link with number and ready message.",kw:"واتساب whatsapp رابط"},
  {id:"signature",cat:"gen",icon:"sig",c1:"#b45309",c2:"#f5c451",ar:"توقيع إلكتروني",en:"E-signature",dar:"ارسم توقيعك وحمّله صورة PNG.",den:"Draw your signature and download it as PNG.",kw:"توقيع signature"},
- {id:"wordcount",cat:"text",icon:"text",c1:"#2563eb",c2:"#7c3aed",ar:"عدّاد كلمات وحروف",en:"Word & character counter",dar:"عدّ الكلمات والحروف والجمل ووقت القراءة.",den:"Count words, characters, sentences and reading time.",kw:"عداد كلمات حروف word count"}
+ {id:"wordcount",cat:"text",icon:"text",c1:"#2563eb",c2:"#7c3aed",ar:"عدّاد كلمات وحروف",en:"Word & character counter",dar:"عدّ الكلمات والحروف والجمل ووقت القراءة.",den:"Count words, characters, sentences and reading time.",kw:"عداد كلمات حروف word count"},
+ {id:"invoice",cat:"business",icon:"invoice",c1:"#0ea5a4",c2:"#2563eb",ar:"مولد فواتير",en:"Invoice generator",dar:"فواتير احترافية ببنود وضريبة وخصم وطباعة PDF.",den:"Professional invoices with items, tax, discount and PDF print.",kw:"فاتورة فواتير invoice bill"},
+ {id:"cv",cat:"business",icon:"cv",c1:"#7c3aed",c2:"#ec4899",ar:"منشئ سيرة ذاتية",en:"CV builder",dar:"سيرة ذاتية احترافية بخبرات ومهارات وطباعة PDF.",den:"Professional CV with experience, skills and PDF print.",kw:"سيرة ذاتية cv resume"},
+ {id:"memory",cat:"games",icon:"game",c1:"#ec4899",c2:"#f97316",ar:"لعبة الذاكرة",en:"Memory game",dar:"طابِق البطاقات واختبر ذاكرتك وسرعتك.",den:"Match the cards and test your memory and speed.",kw:"لعبة ذاكرة memory game"},
+ {id:"game2048",cat:"games",icon:"game",c1:"#f59e0b",c2:"#ef4444",ar:"لعبة 2048",en:"2048 game",dar:"ادمج الأرقام واصنع بلاطة 2048.",den:"Merge numbers and build the 2048 tile.",kw:"2048 لعبة ارقام"},
+ {id:"snake",cat:"games",icon:"game",c1:"#16a34a",c2:"#84cc16",ar:"لعبة الثعبان",en:"Snake game",dar:"كُل واكبر ولا تصطدم بنفسك أو الجدار.",den:"Eat, grow, and don't hit yourself or the wall.",kw:"ثعبان snake لعبة"},
+ {id:"tictactoe",cat:"games",icon:"game",c1:"#2563eb",c2:"#06b6d4",ar:"إكس أو",en:"Tic-tac-toe",dar:"العب ضد الكمبيوتر وحاول الفوز عليه.",den:"Play against the computer and try to beat it.",kw:"اكس او tic tac toe xo"},
+ {id:"sudoku",cat:"games",icon:"game",c1:"#7c3aed",c2:"#2563eb",ar:"سودوكو",en:"Sudoku",dar:"ألغاز سودوكو بمستويات وفحص وتلميح وحل.",den:"Sudoku puzzles with levels, check, hint and solve.",kw:"سودوكو sudoku"},
+ {id:"reaction",cat:"games",icon:"game",c1:"#ef4444",c2:"#ec4899",ar:"سرعة رد الفعل",en:"Reaction test",dar:"اختبر سرعة رد فعلك بالملي ثانية.",den:"Test your reaction speed in milliseconds.",kw:"سرعة رد فعل reaction"},
+ {id:"ocr",cat:"ai",icon:"ai",c1:"#f97316",c2:"#f5c451",ar:"استخراج نص من صورة OCR",en:"OCR text extraction",dar:"نص عربي وإنجليزي من الصور داخل متصفحك.",den:"Arabic and English text from images in your browser.",kw:"ocr استخراج نص صورة"},
+ {id:"summarize",cat:"ai",icon:"ai",c1:"#0ea5a4",c2:"#22d3ee",ar:"تلخيص نص",en:"Text summarizer",dar:"خلاصة استخراجية فورية للنصوص الطويلة.",den:"Instant extractive summary of long texts.",kw:"تلخيص ملخص summarize summary"},
+ {id:"speech",cat:"ai",icon:"ai",c1:"#8b5cf6",c2:"#06b6d4",ar:"تحويل كلام إلى نص",en:"Speech to text",dar:"حوّل صوتك إلى نص إن دعم متصفحك.",den:"Turn your voice into text if your browser supports it.",kw:"كلام صوت نص speech voice"},
+ {id:"bgremove",cat:"ai",icon:"ai",c1:"#ec4899",c2:"#8b5cf6",ar:"إزالة خلفية موحدة",en:"Remove solid background",dar:"خلفية شفافة للصور ذات الخلفية الموحدة.",den:"Transparent background for solid-background images.",kw:"ازالة خلفية background remove"},
+ {id:"unit",cat:"daily",icon:"unit",c1:"#0891b2",c2:"#22d3ee",ar:"محول وحدات",en:"Unit converter",dar:"طول ووزن وحرارة ومساحة وحجم وسرعة وبيانات.",den:"Length, weight, temperature, area, volume, speed and data.",kw:"وحدات تحويل unit convert"},
+ {id:"age",cat:"daily",icon:"age",c1:"#db2777",c2:"#f97316",ar:"حاسبة العمر",en:"Age calculator",dar:"عمرك بالميلادي والهجري وعيد ميلادك القادم.",den:"Your age in Gregorian and Hijri, plus next birthday.",kw:"عمر هجري ميلادي age hijri"},
+ {id:"color",cat:"daily",icon:"color",c1:"#e11d48",c2:"#7c3aed",ar:"محول ألوان",en:"Color converter",dar:"HEX وRGB وHSL مع درجات وتدرجات.",den:"HEX, RGB and HSL with shades and gradients.",kw:"الوان color hex rgb hsl"},
+ {id:"json",cat:"daily",icon:"code",c1:"#334155",c2:"#0ea5a4",ar:"منسق JSON",en:"JSON formatter",dar:"تنسيق وتصغير والتحقق من JSON.",den:"Format, minify and validate JSON.",kw:"json منسق"},
+ {id:"base64",cat:"daily",icon:"code",c1:"#475569",c2:"#8b5cf6",ar:"محول Base64",en:"Base64 converter",dar:"ترميز وفك Base64 للنصوص والملفات.",den:"Encode and decode Base64 for text and files.",kw:"base64 ترميز"},
+ {id:"uuid",cat:"daily",icon:"key",c1:"#6d28d9",c2:"#db2777",ar:"مولد UUID",en:"UUID generator",dar:"معرّفات UUID v4 عشوائية آمنة.",den:"Secure random UUID v4 identifiers.",kw:"uuid معرّف"}
 ];
 const AI_TOOLS=[
- {ar:"إزالة خلفية صورة",en:"Remove image background",dar:"خلفية شفافة لصور المنتجات والأشخاص.",den:"Transparent backgrounds for product and portrait photos.",c1:"#8b5cf6",c2:"#ec4899"},
+ {ar:"إزالة خلفية معقدة بالذكاء",en:"AI background removal",dar:"للأشخاص والخلفيات المعقدة بنموذج داخل المتصفح.",den:"For people and complex backgrounds with an in-browser model.",c1:"#8b5cf6",c2:"#ec4899"},
  {ar:"تحسين جودة صورة",en:"Enhance image quality",dar:"رفع وضوح الصور القديمة أو الصغيرة.",den:"Sharpen old or small images.",c1:"#06b6d4",c2:"#3b82f6"},
- {ar:"استخراج نص من صورة OCR",en:"OCR text extraction",dar:"نص عربي وإنجليزي من الصور والمستندات.",den:"Arabic and English text from images and documents.",c1:"#f97316",c2:"#f5c451"},
- {ar:"تلخيص نص",en:"Summarize text",dar:"خلاصة سريعة للمقالات والنصوص الطويلة.",den:"Quick summaries of articles and long texts.",c1:"#0ea5a4",c2:"#22d3ee"},
  {ar:"وصف منتج",en:"Product description",dar:"وصف تسويقي جاهز لمنتجك من نقاط بسيطة.",den:"Ready marketing copy for your product from simple points.",c1:"#ec4899",c2:"#f43f5e"}
 ];
 function renderCards(){
   $("#toolGrid").innerHTML=TOOLS.map(x=>`
-   ${x.soon?`<button type="button" class="tool-card" data-tool="${x.id}" data-cat="${x.cat}" data-kw="${(x.ar+" "+x.en+" "+x.kw).toLowerCase()}" style="--c1:${x.c1};--c2:${x.c2}">`:`<a class="tool-card" href="${lang==="ar"?"/tools/":"/en/tools/"}${ROZSH_SLUGS[x.id]}/" data-tool="${x.id}" data-cat="${x.cat}" data-kw="${(x.ar+" "+x.en+" "+x.kw).toLowerCase()}" style="--c1:${x.c1};--c2:${x.c2};text-decoration:none;display:block">`}
+   <a class="tool-card" href="${lang==="ar"?"/tools/":"/en/tools/"}${ROZSH_SLUGS[x.id]}/" data-tool="${x.id}" data-cat="${x.cat}" data-kw="${(x.ar+" "+x.en+" "+x.kw).toLowerCase()}" style="--c1:${x.c1};--c2:${x.c2};text-decoration:none;display:block">
      <span class="tool-ic">${ICONS[x.icon]}</span>
      <h3>${lang==="ar"?x.ar:x.en}</h3><p>${lang==="ar"?x.dar:x.den}</p>
-     <span class="tag${x.soon?" soon":""}">${x.soon?t("قيد التجهيز","In preparation"):t("يعمل الآن ✓","Works now ✓")}</span>
-   ${x.soon?"</button>":"</a>"}`).join("");
+     <span class="tag">${t("يعمل الآن ✓","Works now ✓")}</span>
+   </a>`).join("");
   $("#aiGrid").innerHTML=AI_TOOLS.map(x=>`
    <div class="ai-card"><span class="tool-ic" style="--c1:${x.c1};--c2:${x.c2};background:linear-gradient(135deg,${x.c1},${x.c2})">${ICONS.ai}</span>
    <h3>${lang==="ar"?x.ar:x.en}</h3><p>${lang==="ar"?x.dar:x.den}</p>
    <span class="tag soon">${t("مرحلة قادمة","Coming phase")}</span></div>`).join("");
-  $$("button.tool-card").forEach(c=>c.addEventListener("click",()=>openTool(c.dataset.tool)));
   applyFilter();
 }
 let activeFilter="all";
@@ -81,7 +103,7 @@ function openTool(id){
   if(!window.ROZSH_TOOL)$("#workspace").scrollIntoView({behavior:"smooth",block:"start"});
   if(id==="signature")initSignature();
 }
-$("#wsClose").addEventListener("click",()=>{if(window.ROZSH_TOOL){location.href="/#tools";return}$("#workspace").classList.remove("open");$("#tools").scrollIntoView({behavior:"smooth"})});
+$("#wsClose").addEventListener("click",()=>{if(window.ROZSH_TOOL){location.href=lang==="ar"?"/#tools":"/en/#tools";return}$("#workspace").classList.remove("open");$("#tools").scrollIntoView({behavior:"smooth"})});
 function showMsg(el,text,ok){el.textContent=text;el.className="msg show "+(ok?"ok":"err")}
 function fmtSize(n){if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(2)+" MB"}
 async function copyText(txt,msgEl){
@@ -576,4 +598,19 @@ document.addEventListener("click",e=>{if(!e.target.closest(".palette-wrap")){pal
  function fixLinks(){var en=document.documentElement.lang==='en';
   document.querySelectorAll('[data-href-ar]').forEach(function(a){a.href=en?a.dataset.hrefEn:a.dataset.hrefAr})}
  fixLinks();new MutationObserver(fixLinks).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
+
+/* Back to top button (NOVISTA-style, all pages) */
+(function(){
+ if(document.querySelector('.to-top'))return;
+ var b=document.createElement('button');b.type='button';b.className='to-top';b.textContent='↑';
+ var en=document.documentElement.lang==='en';
+ b.setAttribute('aria-label',en?'Back to top':'الصعود للأعلى');b.title=en?'Back to top':'الصعود للأعلى';
+ document.body.appendChild(b);
+ function onScroll(){b.classList.toggle('show',window.scrollY>420)}
+ window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ b.addEventListener('click',function(){
+   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+ });
 })();

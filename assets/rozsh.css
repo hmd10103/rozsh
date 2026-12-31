@@ -454,3 +454,11 @@ section[id],details[id],.workspace{scroll-margin-top:90px}
   .nav{padding-top:12px;padding-bottom:12px}
   section[id],details[id],.workspace{scroll-margin-top:80px}
 }
+
+/* Back to top (NOVISTA-style) */
+.to-top{position:fixed;inset-inline-end:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:120;width:52px;height:52px;border-radius:50%;border:1px solid rgba(245,196,81,.65);background:linear-gradient(145deg,#8b5cf6,#ec4899 55%,#f5c451);color:#fff;font-size:1.35rem;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 14px 34px rgba(139,92,246,.45),0 4px 12px rgba(0,0,0,.35);opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .25s,transform .25s,visibility .25s;display:flex;align-items:center;justify-content:center}
+.to-top.show{opacity:1;visibility:visible;transform:none}
+.to-top:hover{transform:translateY(-3px)}
+.to-top:focus-visible{outline:3px solid var(--gold,#f5c451);outline-offset:3px}
+@media(max-width:640px){.to-top{width:48px;height:48px;inset-inline-end:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce){.to-top{transition:none}}
