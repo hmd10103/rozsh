@@ -139,6 +139,53 @@ footer a{color:var(--muted);text-decoration:none;font-weight:700}
 footer a:hover{color:var(--text)}
 .foot-links{display:flex;gap:17px;flex-wrap:wrap}
 .preview-note{font-size:.86rem;margin-top:16px;opacity:.85}
+
+/* ===== ROZSH luxury redesign ===== */
+body{background:radial-gradient(1100px 620px at 50% -180px,color-mix(in srgb,var(--accent) 20%,transparent),transparent 62%),linear-gradient(180deg,var(--bg),var(--bg2) 55%,var(--bg))}
+.glow{background:radial-gradient(640px 420px at 88% -80px,color-mix(in srgb,var(--accent) 38%,transparent),transparent 65%),radial-gradient(560px 400px at 4% 14%,color-mix(in srgb,var(--accent3) 26%,transparent),transparent 65%),radial-gradient(760px 540px at 50% 118%,color-mix(in srgb,var(--accent2) 20%,transparent),transparent 65%),radial-gradient(300px 200px at 50% 42%,color-mix(in srgb,var(--gold) 10%,transparent),transparent 70%)}
+header{background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(20px) saturate(1.5);box-shadow:0 10px 34px rgba(0,0,0,.22)}
+.logo-mark{border-radius:14px;box-shadow:0 12px 30px color-mix(in srgb,var(--accent) 55%,transparent),0 0 0 1px color-mix(in srgb,var(--gold) 45%,transparent)}
+.nav-links a{transition:.2s}.nav-links a:hover{transform:translateY(-1px)}
+.icon-btn{background:color-mix(in srgb,var(--card) 78%,transparent);backdrop-filter:blur(10px);transition:.2s}
+.icon-btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 35%,transparent)}
+.hero{padding:52px 0 44px;position:relative}
+.hero-logo{max-width:min(860px,94vw);margin:0 auto 8px;position:relative;animation:heroIn .9s cubic-bezier(.2,.8,.25,1) both}
+.hero-logo::before{content:"";position:absolute;inset:12% 6%;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 45%,transparent),transparent);filter:blur(46px);z-index:-1}
+.hero-logo img{width:100%;height:auto;display:block;border-radius:28px;box-shadow:0 34px 90px rgba(0,0,0,.55),0 0 0 1px color-mix(in srgb,var(--gold) 38%,transparent),0 0 70px color-mix(in srgb,var(--accent) 35%,transparent)}
+html[lang="ar"] .hero-logo .logo-en{display:none}
+html[lang="en"] .hero-logo .logo-ar{display:none}
+@keyframes heroIn{from{opacity:0;transform:translateY(26px) scale(.975)}to{opacity:1;transform:none}}
+.badge{background:color-mix(in srgb,var(--card) 72%,transparent);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 30%,transparent)}
+.badge i{box-shadow:0 0 12px var(--ok)}
+.hero h1{letter-spacing:-.5px;text-shadow:0 14px 44px rgba(0,0,0,.35)}
+.grad{background:linear-gradient(92deg,var(--accent3),var(--accent),var(--accent2),var(--gold));-webkit-background-clip:text;background-clip:text}
+.btn{box-shadow:0 16px 38px color-mix(in srgb,var(--accent) 48%,transparent),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .2s,filter .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 22px 48px color-mix(in srgb,var(--accent) 58%,transparent)}
+.btn.ghost{background:color-mix(in srgb,var(--card) 76%,transparent);backdrop-filter:blur(12px)}
+.trust{gap:14px;margin-top:38px}
+.trust span{min-width:170px;padding:16px 20px;border-radius:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--card2) 88%,transparent),color-mix(in srgb,var(--card) 72%,transparent));backdrop-filter:blur(14px);box-shadow:var(--shadow),inset 0 0 0 1px color-mix(in srgb,var(--gold) 18%,transparent)}
+.trust b{display:block;font-size:1.7rem;line-height:1.2;background:linear-gradient(90deg,var(--accent3),var(--accent2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+section{padding:52px 0}
+.eyebrow{display:inline-block;padding:5px 16px;border-radius:999px;font-size:.8rem;font-weight:900;letter-spacing:2px;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 10%,transparent);margin-bottom:14px;text-transform:uppercase}
+.sec-head h2{letter-spacing:-.4px}
+.searchbar input{background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(14px);box-shadow:var(--shadow)}
+.chip{transition:.2s;background:color-mix(in srgb,var(--card) 82%,transparent)}
+.chip:hover{transform:translateY(-2px);border-color:var(--accent)}
+.grid{gap:19px}
+.tool-card{border-radius:26px;padding:26px;background:linear-gradient(165deg,color-mix(in srgb,var(--card2) 92%,transparent),color-mix(in srgb,var(--card) 84%,transparent));backdrop-filter:blur(14px);box-shadow:0 18px 44px rgba(0,0,0,.30);transition:transform .25s cubic-bezier(.2,.8,.25,1),box-shadow .25s;animation:cardIn .65s cubic-bezier(.2,.8,.25,1) both}
+.tool-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(150deg,var(--c1,var(--accent)),transparent 42%,transparent 62%,var(--gold));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.75;pointer-events:none}
+.tool-card:hover,.tool-card:focus-visible{transform:translateY(-7px) scale(1.012);box-shadow:0 30px 64px rgba(0,0,0,.42),0 0 44px color-mix(in srgb,var(--c1,var(--accent)) 34%,transparent)}
+@keyframes cardIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.tool-ic{width:64px;height:64px;border-radius:20px;box-shadow:0 16px 34px color-mix(in srgb,var(--c1) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.45)}
+.workspace{border-radius:30px;background:linear-gradient(165deg,color-mix(in srgb,var(--card2) 94%,transparent),color-mix(in srgb,var(--card) 88%,transparent));backdrop-filter:blur(16px);box-shadow:0 34px 84px rgba(0,0,0,.42),inset 0 0 0 1px color-mix(in srgb,var(--gold) 16%,transparent)}
+.ai-card{border-radius:26px;background:linear-gradient(165deg,color-mix(in srgb,var(--card2) 92%,transparent),color-mix(in srgb,var(--card) 84%,transparent));backdrop-filter:blur(14px);box-shadow:0 18px 44px rgba(0,0,0,.28);transition:transform .25s,box-shadow .25s}
+.ai-card:hover{transform:translateY(-5px);box-shadow:0 28px 58px rgba(0,0,0,.38),0 0 38px color-mix(in srgb,var(--accent) 28%,transparent)}
+details{border-radius:22px;background:linear-gradient(165deg,color-mix(in srgb,var(--card2) 92%,transparent),color-mix(in srgb,var(--card) 86%,transparent));backdrop-filter:blur(12px);box-shadow:0 16px 40px rgba(0,0,0,.24)}
+footer{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--card) 55%,transparent))}
+@media(max-width:640px){.hero{padding-top:34px}.hero-logo img{border-radius:20px}.trust span{min-width:calc(50% - 8px);flex:1}.grid{grid-template-columns:1fr 1fr;gap:12px}.tool-card{padding:18px;border-radius:21px}.tool-ic{width:52px;height:52px;border-radius:16px}}
+@media(max-width:400px){.grid{grid-template-columns:1fr}}
+@media(min-width:641px) and (max-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:reduce){.hero-logo,.tool-card{animation:none}.tool-card,.btn,.chip{transition:none}}
 </style>
 </head>
 <body>
@@ -168,6 +215,7 @@ footer a:hover{color:var(--text)}
 <main id="top">
 <div class="wrap">
   <div class="hero">
+    <div class="hero-logo"><img class="logo-ar" src="assets/rozsh-logo-ar.png" alt="ROZSH — أدوات ذكية بخصوصية كاملة"><img class="logo-en" src="assets/rozsh-logo-en.png" alt="ROZSH — Smart tools, complete privacy"></div>
     <span class="badge"><i></i><span data-ar="كل المعالجة داخل متصفحك — دون رفع ملفات" data-en="All processing in your browser — no uploads">كل المعالجة داخل متصفحك — دون رفع ملفات</span></span>
     <h1><span data-ar="كل أدواتك اليومية،" data-en="All your everyday tools,">كل أدواتك اليومية،</span><br><span class="grad" data-ar="بلمسة واحدة وخصوصية كاملة" data-en="one tap, fully private">بلمسة واحدة وخصوصية كاملة</span></h1>
     <p data-ar="اضغط الصور وحوّلها، ادمج ملفات PDF وقسّمها، وأنشئ رموز QR وكلمات سر قوية وتوقيعك الإلكتروني — مجانًا، ومن جهازك مباشرة." data-en="Compress and convert images, merge and split PDFs, create QR codes, strong passwords and your e-signature — free, right on your device.">اضغط الصور وحوّلها، ادمج ملفات PDF وقسّمها، وأنشئ رموز QR وكلمات سر قوية وتوقيعك الإلكتروني — مجانًا، ومن جهازك مباشرة.</p>
@@ -183,7 +231,7 @@ footer a:hover{color:var(--text)}
   </div>
 
   <section id="tools">
-    <div class="sec-head">
+    <div class="sec-head"><span class="eyebrow" data-ar="✦ أدواتك اليومية" data-en="✦ Everyday tools">✦ أدواتك اليومية</span>
       <h2 data-ar="الأدوات" data-en="Tools">الأدوات</h2>
       <p data-ar="ابحث أو صفِّ حسب التصنيف، واضغط أي أداة لبدء العمل فورًا." data-en="Search or filter by category, then tap any tool to start instantly.">ابحث أو صفِّ حسب التصنيف، واضغط أي أداة لبدء العمل فورًا.</p>
     </div>
@@ -216,7 +264,7 @@ footer a:hover{color:var(--text)}
   </div>
 
   <section id="ai">
-    <div class="sec-head">
+    <div class="sec-head"><span class="eyebrow" data-ar="✦ قريبًا" data-en="✦ Coming soon">✦ قريبًا</span>
       <h2><span data-ar="أدوات ذكاء اصطناعي" data-en="AI tools">أدوات ذكاء اصطناعي</span> <span class="grad" data-ar="قادمة" data-en="coming soon">قادمة</span></h2>
       <p data-ar="مرحلة قادمة بنماذج مجانية مفتوحة تعمل داخل متصفحك أيضًا — دون خوادم أو رسوم أو مفاتيح مدفوعة. عند أول استخدام لأي أداة منها سيُحمَّل نموذجها مرة واحدة، وقد تكون الجودة أقل في الصور المعقدة." data-en="A coming phase with free open models that also run in your browser — no servers, fees or paid keys. Each model downloads once on first use, and quality may be lower on complex images.">مرحلة قادمة بنماذج مجانية مفتوحة تعمل داخل متصفحك أيضًا — دون خوادم أو رسوم أو مفاتيح مدفوعة. عند أول استخدام لأي أداة منها سيُحمَّل نموذجها مرة واحدة، وقد تكون الجودة أقل في الصور المعقدة.</p>
     </div>
@@ -224,7 +272,7 @@ footer a:hover{color:var(--text)}
   </section>
 
   <section id="privacy">
-    <div class="sec-head">
+    <div class="sec-head"><span class="eyebrow" data-ar="✦ ثقة وشفافية" data-en="✦ Trust &amp; transparency">✦ ثقة وشفافية</span>
       <h2 data-ar="الخصوصية والشروط" data-en="Privacy &amp; terms">الخصوصية والشروط</h2>
       <p data-ar="باختصار صادق: ملفاتك تبقى عندك." data-en="Honestly, in short: your files stay with you.">باختصار صادق: ملفاتك تبقى عندك.</p>
     </div>
