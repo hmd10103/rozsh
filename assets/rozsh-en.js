@@ -65,8 +65,13 @@ const AI_TOOLS=[
  {ar:"تحسين جودة صورة",en:"Enhance image quality",dar:"رفع وضوح الصور القديمة أو الصغيرة.",den:"Sharpen old or small images.",c1:"#06b6d4",c2:"#3b82f6"},
  {ar:"وصف منتج",en:"Product description",dar:"وصف تسويقي جاهز لمنتجك من نقاط بسيطة.",den:"Ready marketing copy for your product from simple points.",c1:"#ec4899",c2:"#f43f5e"}
 ];
+/* Newest tools first: put each newly added tool id at the front of this list. */
+const TOOL_ORDER=["uuid","base64","json","color","age","unit","bgremove","speech","summarize","ocr","reaction","sudoku","tictactoe","snake","game2048","memory","cv","invoice","pdfcompress","wordcount","signature","whatsapp","password","qr","imgpdf","pdfsplit","pdfmerge","crop","resize","convert","compress"];
+const ORDERED_TOOLS=[...TOOL_ORDER.map(id=>TOOLS.find(x=>x.id===id)).filter(Boolean),...TOOLS.filter(x=>!TOOL_ORDER.includes(x.id))];
+const PAGE_SIZE=12;
+let currentPage=1;
 function renderCards(){
-  $("#toolGrid").innerHTML=TOOLS.map(x=>`
+  $("#toolGrid").innerHTML=ORDERED_TOOLS.map(x=>`
    <a class="tool-card" href="${lang==="ar"?"/tools/":"/en/tools/"}${ROZSH_SLUGS[x.id]}/" data-tool="${x.id}" data-cat="${x.cat}" data-kw="${(x.ar+" "+x.en+" "+x.kw).toLowerCase()}" style="--c1:${x.c1};--c2:${x.c2};text-decoration:none;display:block">
      <span class="tool-ic">${ICONS[x.icon]}</span>
      <h3>${lang==="ar"?x.ar:x.en}</h3><p>${lang==="ar"?x.dar:x.den}</p>
@@ -79,20 +84,51 @@ function renderCards(){
   applyFilter();
 }
 let activeFilter="all";
-function applyFilter(){
-  const q=$("#searchInput").value.trim().toLowerCase();let visible=0;
-  $$(".tool-card").forEach(c=>{
-    const show=(activeFilter==="all"||c.dataset.cat===activeFilter)&&(!q||c.dataset.kw.includes(q));
-    c.style.display=show?"":"none";if(show)visible++;
-  });
-  $("#emptyMsg").style.display=visible?"none":"block";
+function paginationNav(){
+  if(window.ROZSH_TOOL)return null;
+  let nav=$("#toolPagination");
+  if(!nav){
+    nav=document.createElement("nav");
+    nav.id="toolPagination";nav.className="pagination";
+    $("#toolGrid").after(nav);
+    nav.addEventListener("click",e=>{
+      const b=e.target.closest("[data-page]");if(!b||b.disabled)return;
+      currentPage=Number(b.dataset.page);
+      applyFilter();
+      const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      $("#tools").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+    });
+  }
+  nav.setAttribute("aria-label",t("صفحات الأدوات","Tool pages"));
+  return nav;
 }
-$("#searchInput").addEventListener("input",applyFilter);
+function applyFilter(resetPage){
+  if(resetPage)currentPage=1;
+  const q=$("#searchInput").value.trim().toLowerCase();
+  const matched=$$(".tool-card").filter(c=>(activeFilter==="all"||c.dataset.cat===activeFilter)&&(!q||c.dataset.kw.includes(q)));
+  const totalPages=Math.max(1,Math.ceil(matched.length/PAGE_SIZE));
+  currentPage=Math.min(Math.max(1,currentPage),totalPages);
+  const start=(currentPage-1)*PAGE_SIZE;
+  const pageCards=new Set(matched.slice(start,start+PAGE_SIZE));
+  $$(".tool-card").forEach(c=>{c.style.display=pageCards.has(c)?"":"none"});
+  $("#emptyMsg").style.display=matched.length?"none":"block";
+  const nav=paginationNav();
+  if(nav){
+    if(totalPages<=1){nav.innerHTML="";nav.style.display="none";}
+    else{
+      nav.style.display="";
+      const nums=Array.from({length:totalPages},(_,i)=>i+1).map(p=>
+        `<button type="button" class="page-btn${p===currentPage?" active":""}" data-page="${p}"${p===currentPage?' aria-current="page"':""} aria-label="${t("صفحة","Page")} ${p}">${p}</button>`).join("");
+      nav.innerHTML=`<button type="button" class="page-btn page-nav" data-page="${currentPage-1}"${currentPage===1?" disabled":""} aria-label="${t("الصفحة السابقة","Previous page")}">${t("السابق","Previous")}</button>${nums}<button type="button" class="page-btn page-nav" data-page="${currentPage+1}"${currentPage===totalPages?" disabled":""} aria-label="${t("الصفحة التالية","Next page")}">${t("التالي","Next")}</button>`;
+    }
+  }
+}
+$("#searchInput").addEventListener("input",()=>applyFilter(true));
 $("#filters").addEventListener("click",e=>{
   const b=e.target.closest("[data-filter]");if(!b)return;
   activeFilter=b.dataset.filter;
   $$("#filters .chip").forEach(c=>c.setAttribute("aria-pressed",c===b?"true":"false"));
-  applyFilter();
+  applyFilter(true);
 });
 function openTool(id){
   const tool=TOOLS.find(x=>x.id===id);if(!tool)return;
