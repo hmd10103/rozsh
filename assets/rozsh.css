@@ -476,3 +476,14 @@ section[id],details[id],.workspace{scroll-margin-top:90px}
 .to-top:focus-visible{outline:3px solid var(--gold,#f5c451);outline-offset:3px}
 @media(max-width:640px){.to-top{width:48px;height:48px;inset-inline-end:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){.to-top{transition:none}}
+
+/* Tool pagination (homepages) */
+.pagination{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:28px}
+.page-btn{min-width:48px;min-height:48px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;font-family:inherit;font-weight:800;font-size:1rem;line-height:1.2}
+.page-btn:hover:not(:disabled){border-color:var(--accent);transform:translateY(-2px)}
+.page-btn:focus-visible{outline:3px solid var(--gold,#f5c451);outline-offset:2px}
+.page-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 8px 22px rgba(139,92,246,.40)}
+.page-btn:disabled{opacity:.45;cursor:not-allowed}
+.page-nav{padding-inline:20px}
+@media(max-width:640px){.pagination{gap:6px;margin-top:22px}.page-btn{min-width:46px;min-height:48px;padding:8px 10px;border-radius:12px}.page-nav{flex:1 1 38%;padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){.page-btn{transition:none}.page-btn:hover:not(:disabled){transform:none}}
