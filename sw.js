@@ -2,7 +2,7 @@
    HTML pages: network-first (fresh content wins), cache only as offline fallback.
    Versioned assets (?v=...): cache-first (immutable per version).
    Never caches: cross-origin requests (incl. AI models), non-GET. */
-var CACHE_VERSION = "rozsh-pwa-v1-20270101";
+var CACHE_VERSION = "rozsh-pwa-v2-20270101";
 var PAGE_CACHE = CACHE_VERSION + "-pages";
 var ASSET_CACHE = CACHE_VERSION + "-assets";
 
