@@ -509,9 +509,9 @@ section[id],details[id],.workspace{scroll-margin-top:90px}
 .novista-ad-link{display:flex;align-items:center;justify-content:center;gap:18px;max-width:620px;margin:auto;color:inherit;text-decoration:none;border-radius:18px;padding:8px 12px}
 .novista-ad-link:hover .novista-ad-cta{text-decoration:underline}
 .novista-ad-link:focus-visible{outline:3px solid var(--gold,#f5c451);outline-offset:3px}
-.novista-ad-mark{flex:0 0 auto;width:72px;height:72px;display:grid;place-items:center;border-radius:22px;background:linear-gradient(145deg,var(--accent),var(--accent2) 55%,var(--gold));color:#fff;font-family:Inter,Cairo,sans-serif;font-size:2.35rem;font-weight:900;box-shadow:0 14px 30px color-mix(in srgb,var(--accent) 38%,transparent)}
+.novista-ad-mark{flex:0 0 auto;width:72px;height:72px;display:block;object-fit:cover;border-radius:22px;box-shadow:0 14px 30px color-mix(in srgb,var(--accent) 38%,transparent)}
 .novista-ad-copy{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start}
 .novista-ad-copy strong{font-family:Inter,Cairo,sans-serif;font-size:clamp(1.35rem,4vw,2rem);line-height:1.15}
 .novista-ad-copy>span{color:var(--muted);font-size:1rem}
 .novista-ad-copy .novista-ad-cta{color:var(--accent);font-weight:900}
-@media(max-width:560px){.ad-slot.novista-ad{padding:38px 14px 18px}.novista-ad-link{gap:13px}.novista-ad-mark{width:58px;height:58px;border-radius:18px;font-size:1.9rem}.novista-ad-copy>span{font-size:.94rem}}
+@media(max-width:560px){.ad-slot.novista-ad{padding:38px 14px 18px}.novista-ad-link{gap:13px}.novista-ad-mark{width:58px;height:58px;border-radius:18px}.novista-ad-copy>span{font-size:.94rem}}
