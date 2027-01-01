@@ -1,6 +1,7 @@
 {
  "name": "ROZSH — Smart tools, fully private",
  "short_name": "ROZSH",
+ "id": "/",
  "lang": "ar",
  "dir": "rtl",
  "start_url": "/",
