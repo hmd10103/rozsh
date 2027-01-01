@@ -256,8 +256,8 @@ const speechHTML=`
 
 const bgremoveHTML=`
 <div class="panel" id="panel-bgremove">
- ${note("إزالة خلفية حقيقية داخل متصفحك للخلفيات الموحدة أو البسيطة (لون واحد واضح حول العنصر). إفصاح صادق: ليست نموذج ذكاء اصطناعي للأشخاص والخلفيات المعقدة؛ تلك قيد التجهيز، وقد لا تنجح هنا مع الشعر والتفاصيل الدقيقة والخلفيات المزدحمة.",
-        "Real background removal inside your browser for solid or simple backgrounds (one clear colour around the subject). Honest disclosure: this is not an AI model for people and complex backgrounds; that is in preparation, and this tool may struggle with hair, fine detail and busy backgrounds.")}
+ ${note("إزالة خلفية حقيقية داخل متصفحك للخلفيات الموحدة أو البسيطة (لون واحد واضح حول العنصر). إفصاح صادق: هذه ليست نموذج ذكاء؛ للأشخاص والخلفيات المعقدة استخدم أداة «إزالة خلفية بالذكاء». وقد لا تنجح هنا مع الشعر والتفاصيل الدقيقة والخلفيات المزدحمة.",
+        "Real background removal inside your browser for solid or simple backgrounds (one clear colour around the subject). Honest disclosure: this is not an AI model; for people and complex backgrounds use the AI background removal tool. This tool may struggle with hair, fine detail and busy backgrounds.")}
  ${drop("bgFile","image/*",false,"اختر صورة بخلفية موحدة اللون","Choose an image with a solid background")}
  <div class="rm-actions">
   <button class="btn" type="button" id="bgAuto">${L("اكتشاف لون الخلفية من الزوايا","Detect background colour from corners")}</button>

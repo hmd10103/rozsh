@@ -2,7 +2,7 @@
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let lang=window.ROZSH_LANG||localStorage.getItem("rozsh-lang")||"ar";
-const ROZSH_SLUGS={compress:"image-compress",convert:"image-convert",resize:"image-resize",crop:"image-crop",pdfmerge:"pdf-merge",pdfsplit:"pdf-split",imgpdf:"images-to-pdf",qr:"qr-generator",password:"password-generator",whatsapp:"whatsapp-link",signature:"e-signature",wordcount:"word-counter",invoice:"invoice-generator",cv:"cv-builder",memory:"memory-game",game2048:"2048-game",snake:"snake-game",tictactoe:"tic-tac-toe",sudoku:"sudoku",reaction:"reaction-test",ocr:"ocr",summarize:"text-summarizer",speech:"speech-to-text",bgremove:"background-remover",unit:"unit-converter",age:"age-calculator",color:"color-converter",json:"json-formatter",base64:"base64-converter",uuid:"uuid-generator",pdfcompress:"pdf-compress"};
+const ROZSH_SLUGS={compress:"image-compress",convert:"image-convert",resize:"image-resize",crop:"image-crop",pdfmerge:"pdf-merge",pdfsplit:"pdf-split",imgpdf:"images-to-pdf",qr:"qr-generator",password:"password-generator",whatsapp:"whatsapp-link",signature:"e-signature",wordcount:"word-counter",invoice:"invoice-generator",cv:"cv-builder",memory:"memory-game",game2048:"2048-game",snake:"snake-game",tictactoe:"tic-tac-toe",sudoku:"sudoku",reaction:"reaction-test",ocr:"ocr",summarize:"text-summarizer",speech:"speech-to-text",bgremove:"background-remover",unit:"unit-converter",age:"age-calculator",color:"color-converter",json:"json-formatter",base64:"base64-converter",uuid:"uuid-generator",pdfcompress:"pdf-compress",aibg:"ai-background-remover",enhance:"image-enhancer",product:"product-description"};
 const t=(ar,en)=>lang==="ar"?ar:en;
 const ICONS={
  compress:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5"/></svg>',
@@ -58,15 +58,18 @@ const TOOLS=[
  {id:"color",cat:"daily",icon:"color",c1:"#e11d48",c2:"#7c3aed",ar:"محول ألوان",en:"Color converter",dar:"HEX وRGB وHSL مع درجات وتدرجات.",den:"HEX, RGB and HSL with shades and gradients.",kw:"الوان color hex rgb hsl"},
  {id:"json",cat:"daily",icon:"code",c1:"#334155",c2:"#0ea5a4",ar:"منسق JSON",en:"JSON formatter",dar:"تنسيق وتصغير والتحقق من JSON.",den:"Format, minify and validate JSON.",kw:"json منسق"},
  {id:"base64",cat:"daily",icon:"code",c1:"#475569",c2:"#8b5cf6",ar:"محول Base64",en:"Base64 converter",dar:"ترميز وفك Base64 للنصوص والملفات.",den:"Encode and decode Base64 for text and files.",kw:"base64 ترميز"},
+ {id:"aibg",cat:"ai",icon:"ai",c1:"#8b5cf6",c2:"#ec4899",ar:"إزالة خلفية بالذكاء",en:"AI background removal",dar:"للأشخاص والمنتجات والخلفيات المعقدة بنماذج داخل متصفحك.",den:"For people, products and complex backgrounds with in-browser models.",kw:"ازالة خلفية ذكاء اشخاص منتجات background remove ai people"},
+ {id:"enhance",cat:"ai",icon:"ai",c1:"#06b6d4",c2:"#3b82f6",ar:"تحسين جودة صورة",en:"Enhance image quality",dar:"تكبير ذكي ×2 للصور الصغيرة وتحسين فوري بكامل الحجم.",den:"AI ×2 upscale for small images plus instant full-size enhancement.",kw:"تحسين جودة تكبير صورة enhance upscale quality"},
+ {id:"product",cat:"business",icon:"text",c1:"#ec4899",c2:"#f43f5e",ar:"مولد وصف منتج",en:"Product description generator",dar:"ثلاث نسخ وصف للمتجر والسوشيال من نقاط منتجك.",den:"Three store and social description versions from your product points.",kw:"وصف منتج تسويق متجر product description marketing"},
  {id:"uuid",cat:"daily",icon:"key",c1:"#6d28d9",c2:"#db2777",ar:"مولد UUID",en:"UUID generator",dar:"معرّفات UUID v4 عشوائية آمنة.",den:"Secure random UUID v4 identifiers.",kw:"uuid معرّف"}
 ];
 const AI_TOOLS=[
- {ar:"إزالة خلفية معقدة بالذكاء",en:"AI background removal",dar:"للأشخاص والخلفيات المعقدة بنموذج داخل المتصفح.",den:"For people and complex backgrounds with an in-browser model.",c1:"#8b5cf6",c2:"#ec4899"},
- {ar:"تحسين جودة صورة",en:"Enhance image quality",dar:"رفع وضوح الصور القديمة أو الصغيرة.",den:"Sharpen old or small images.",c1:"#06b6d4",c2:"#3b82f6"},
- {ar:"وصف منتج",en:"Product description",dar:"وصف تسويقي جاهز لمنتجك من نقاط بسيطة.",den:"Ready marketing copy for your product from simple points.",c1:"#ec4899",c2:"#f43f5e"}
+ {id:"aibg",ar:"إزالة خلفية بالذكاء",en:"AI background removal",dar:"للأشخاص والمنتجات والخلفيات المعقدة بنماذج داخل متصفحك.",den:"For people, products and complex backgrounds with in-browser models.",c1:"#8b5cf6",c2:"#ec4899"},
+ {id:"enhance",ar:"تحسين جودة صورة",en:"Enhance image quality",dar:"تكبير ذكي ×2 وتحسين فوري بكامل الحجم.",den:"AI ×2 upscale plus instant full-size enhancement.",c1:"#06b6d4",c2:"#3b82f6"},
+ {id:"product",ar:"مولد وصف منتج",en:"Product description generator",dar:"ثلاث نسخ وصف من نقاط منتجك، دون اختراع مواصفات.",den:"Three description versions from your points, inventing no specs.",c1:"#ec4899",c2:"#f43f5e"}
 ];
 /* Newest tools first: put each newly added tool id at the front of this list. */
-const TOOL_ORDER=["uuid","base64","json","color","age","unit","bgremove","speech","summarize","ocr","reaction","sudoku","tictactoe","snake","game2048","memory","cv","invoice","pdfcompress","wordcount","signature","whatsapp","password","qr","imgpdf","pdfsplit","pdfmerge","crop","resize","convert","compress"];
+const TOOL_ORDER=["product","enhance","aibg","uuid","base64","json","color","age","unit","bgremove","speech","summarize","ocr","reaction","sudoku","tictactoe","snake","game2048","memory","cv","invoice","pdfcompress","wordcount","signature","whatsapp","password","qr","imgpdf","pdfsplit","pdfmerge","crop","resize","convert","compress"];
 const ORDERED_TOOLS=[...TOOL_ORDER.map(id=>TOOLS.find(x=>x.id===id)).filter(Boolean),...TOOLS.filter(x=>!TOOL_ORDER.includes(x.id))];
 const PAGE_SIZE=12;
 let currentPage=1;
@@ -78,9 +81,9 @@ function renderCards(){
      <span class="tag">${t("يعمل الآن ✓","Works now ✓")}</span>
    </a>`).join("");
   $("#aiGrid").innerHTML=AI_TOOLS.map(x=>`
-   <div class="ai-card"><span class="tool-ic" style="--c1:${x.c1};--c2:${x.c2};background:linear-gradient(135deg,${x.c1},${x.c2})">${ICONS.ai}</span>
+   <a class="ai-card" href="${lang==="ar"?"/tools/":"/en/tools/"}${ROZSH_SLUGS[x.id]}/" style="text-decoration:none;display:block;color:inherit"><span class="tool-ic" style="--c1:${x.c1};--c2:${x.c2};background:linear-gradient(135deg,${x.c1},${x.c2})">${ICONS.ai}</span>
    <h3>${lang==="ar"?x.ar:x.en}</h3><p>${lang==="ar"?x.dar:x.den}</p>
-   <span class="tag soon">${t("مرحلة قادمة","Coming phase")}</span></div>`).join("");
+   <span class="tag">${t("يعمل الآن ✓","Works now ✓")}</span></a>`).join("");
   applyFilter();
 }
 let activeFilter="all";
