@@ -7,10 +7,10 @@
 <meta name="description" content="Contact the ROZSH team: send feedback, report a problem or suggest a new tool. You will find our info@rozsh.com email and a box to write and copy your message."><meta name="robots" content="index,follow">
 <meta property="og:type" content="website"><meta property="og:site_name" content="ROZSH"><meta property="og:title" content="Contact us | ROZSH"><meta property="og:description" content="Contact the ROZSH team: send feedback, report a problem or suggest a new tool. You will find our info@rozsh.com email and a box to write and copy your message."><meta property="og:url" content="https://rozsh.com/en/contact/"><meta property="og:image" content="https://rozsh.com/assets/rozsh-logo-en-v4.webp">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="manifest" href="../../manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ROZSH">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/rozsh.css?v=2027.8">
+<link rel="stylesheet" href="../../assets/rozsh.css?v=2027.9"><link rel="stylesheet" href="/assets/rozsh-pwa.css?v=2027.1">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Contact us", "url": "https://rozsh.com/en/contact/", "description": "Contact the ROZSH team: send feedback, report a problem or suggest a new tool. You will find our info@rozsh.com email and a box to write and copy your message.", "inLanguage": "en"}</script><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png"><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png"></head>
 <body><div class="glow" aria-hidden="true"></div>
 <header><div class="wrap nav">
@@ -46,7 +46,13 @@
 <main><div class="wrap" style="max-width:820px;padding-top:36px;padding-bottom:36px">
 <h1>Contact us</h1><p style="color:var(--muted)">Send feedback or suggest a new ROZSH tool.</p><section class="panel active" style="margin:16px 0;padding:24px"><h2>Write your message</h2><p>Email us directly at our official address, or write your message in the box below and copy it. This page itself does not send or store your message.</p><p><a class="btn" href="mailto:info@rozsh.com">info@rozsh.com</a></p></section><section class="panel active" style="margin:16px 0;padding:24px"><textarea id="ct" rows="5" style="width:100%;border-radius:14px;padding:14px;background:var(--bg2);color:var(--text);border:1px solid var(--line);font-family:inherit" placeholder="Write your feedback or suggest a new tool…"></textarea><p><button class="btn small" id="cc" type="button" data-empty="Write your message first." data-done="Copied.">Copy message</button></p><div class="msg" id="cm"></div></section>
 <script>var b=document.getElementById('cc');b.onclick=function(){var v=document.getElementById('ct').value.trim();var m=document.getElementById('cm');if(!v){m.textContent=b.dataset.empty;return}navigator.clipboard.writeText(v).then(function(){m.textContent=b.dataset.done},function(){m.textContent=v})}</script>
-<div class="ad-slot" aria-hidden="true"><span>Advertisement space</span><small>Reserved for a future ad — no ad runs in this version.</small></div>
+<aside class="ad-slot novista-ad" aria-label="Advertisement: NOVISTA App Studio">
+    <span class="ad-label">Advertisement</span>
+    <a class="novista-ad-link" href="https://b7oob.com" target="_blank" rel="sponsored noopener noreferrer">
+      <span class="novista-ad-mark" aria-hidden="true">N</span>
+      <span class="novista-ad-copy"><strong>NOVISTA App Studio</strong><span>Arabic and English apps, games and digital tools</span><span class="novista-ad-cta">Visit NOVISTA →</span></span>
+    </a>
+  </aside>
 </div></main>
 <footer><div class="wrap">
   <div class="foot-grid">
@@ -65,5 +71,6 @@
   <p class="preview-note" data-ar="كل أداة لها صفحة مستقلة بالعربية والإنجليزية، والمعالجة تتم داخل متصفحك دون رفع ملفات." data-en="Every tool has its own page in Arabic and English, and processing happens in your browser with no uploads.">Every tool has its own page in Arabic and English, and processing happens in your browser with no uploads.</p>
   <p>© <span id="year">2027</span> ROZSH</p>
 </div></footer>
-<script>window.ROZSH_LANG="en";window.ROZSH_ALT_URL="/contact/";</script><script src="/assets/rozsh-header.js?v=2027.5"></script>
+<script>window.ROZSH_LANG="en";window.ROZSH_ALT_URL="/contact/";</script><script src="/assets/rozsh-header.js?v=2027.6"></script>
+<script src="/assets/rozsh-pwa.js?v=2027.1" defer></script>
 </body></html>

@@ -501,3 +501,17 @@ section[id],details[id],.workspace{scroll-margin-top:90px}
 .privacy-dialog h2{margin-top:0}.privacy-dialog a{font-weight:800}
 .privacy-dialog .privacy-close{min-height:48px;padding:12px 22px;border-radius:14px;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font:inherit;font-weight:900;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.skip-link{transition:none}}
+
+
+/* Direct NOVISTA exchange advertisement */
+.ad-slot.novista-ad{position:relative;border-style:solid;border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 14%,var(--card)),color-mix(in srgb,var(--gold) 10%,var(--card)));color:var(--text);padding:34px 22px 22px;overflow:hidden}
+.ad-slot.novista-ad .ad-label{position:absolute;top:10px;inset-inline-start:12px;padding:3px 10px;border:1px solid color-mix(in srgb,var(--gold) 65%,transparent);border-radius:999px;color:var(--gold);background:color-mix(in srgb,var(--card) 82%,transparent);font-size:.78rem;font-weight:900;line-height:1.4}
+.novista-ad-link{display:flex;align-items:center;justify-content:center;gap:18px;max-width:620px;margin:auto;color:inherit;text-decoration:none;border-radius:18px;padding:8px 12px}
+.novista-ad-link:hover .novista-ad-cta{text-decoration:underline}
+.novista-ad-link:focus-visible{outline:3px solid var(--gold,#f5c451);outline-offset:3px}
+.novista-ad-mark{flex:0 0 auto;width:72px;height:72px;display:grid;place-items:center;border-radius:22px;background:linear-gradient(145deg,var(--accent),var(--accent2) 55%,var(--gold));color:#fff;font-family:Inter,Cairo,sans-serif;font-size:2.35rem;font-weight:900;box-shadow:0 14px 30px color-mix(in srgb,var(--accent) 38%,transparent)}
+.novista-ad-copy{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start}
+.novista-ad-copy strong{font-family:Inter,Cairo,sans-serif;font-size:clamp(1.35rem,4vw,2rem);line-height:1.15}
+.novista-ad-copy>span{color:var(--muted);font-size:1rem}
+.novista-ad-copy .novista-ad-cta{color:var(--accent);font-weight:900}
+@media(max-width:560px){.ad-slot.novista-ad{padding:38px 14px 18px}.novista-ad-link{gap:13px}.novista-ad-mark{width:58px;height:58px;border-radius:18px;font-size:1.9rem}.novista-ad-copy>span{font-size:.94rem}}
