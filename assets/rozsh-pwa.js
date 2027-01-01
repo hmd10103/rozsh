@@ -107,3 +107,21 @@
     });
   }
 })();
+
+/* Scroll/read progress bar (from NOVISTA) — shared by every real page via this file. */
+(function(){
+  var bar = document.getElementById("scroll-progress");
+  if (!bar) return;
+  var ticking = false;
+  function update(){
+    ticking = false;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var y = window.scrollY || 0;
+    bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, y / max) : 0) + ")";
+  }
+  window.addEventListener("scroll", function(){
+    if (!ticking){ ticking = true; window.requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener("resize", update, { passive: true });
+  update();
+})();

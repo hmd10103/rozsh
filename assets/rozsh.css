@@ -515,3 +515,12 @@ section[id],details[id],.workspace{scroll-margin-top:90px}
 .novista-ad-copy>span{color:var(--muted);font-size:1rem}
 .novista-ad-copy .novista-ad-cta{color:var(--accent);font-weight:900}
 @media(max-width:560px){.ad-slot.novista-ad{padding:38px 14px 18px}.novista-ad-link{gap:13px}.novista-ad-mark{width:58px;height:58px;border-radius:18px}.novista-ad-copy>span{font-size:.94rem}}
+
+/* Scroll/read progress bar (from NOVISTA) — colour follows theme + light/dark via --accent/--accent3 */
+#scroll-progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:120;
+  transform:scaleX(0);transform-origin:0 50%;pointer-events:none;
+  background:linear-gradient(90deg,var(--accent),var(--accent3));
+  box-shadow:0 0 12px color-mix(in srgb,var(--accent) 65%,transparent)}
+@media (prefers-reduced-motion:reduce){
+  #scroll-progress{transition:none}
+}
