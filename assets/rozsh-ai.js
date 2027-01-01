@@ -20,8 +20,8 @@ function stat(v,ar,en){return `<div class="stat"><b>${esc(v)}</b><span>${t(ar,en
 
 const aibgHTML=`
 <div class="panel" id="panel-aibg">
- ${note("نموذجان مجانيان مفتوحان يعملان داخل متصفحك وصورتك لا تُرفع. أول مرة فقط يُحمَّل النموذج من Hugging Face والمكتبة من jsDelivr ثم يُحفظان في ذاكرة المتصفح. وضع الأشخاص MODNet (نحو 7MB) الأفضل للبورتريه والشعر؛ الوضع العام U²-Netp (نحو 5MB) للمنتجات والأجسام البارزة في خلفيات معقدة، وحوافه قد تكون أقل دقة. النتيجة تعتمد على الصورة وليست مضمونة لكل مشهد.",
-        "Two free open models run in your browser; your image is never uploaded. On first use only, the model downloads from Hugging Face and the library from jsDelivr, then both are cached. People mode MODNet (~7MB) is best for portraits and hair; general U²-Netp (~5MB) is for products and salient objects in complex backgrounds, with possibly rougher edges. Results depend on the image and are not guaranteed for every scene.")}
+ ${note("نموذجان مجانيان مفتوحان يعملان داخل متصفحك وصورتك لا تُرفع. أول مرة فقط يُحمَّل النموذج من Hugging Face والمكتبة من jsDelivr ثم يُحفظان في ذاكرة المتصفح. وضع الأشخاص MODNet (نحو 7MB للنموذج، إضافة إلى مكتبة التشغيل أول مرة) الأفضل للبورتريه والشعر؛ الوضع العام U²-Netp (نحو 5MB) للمنتجات والأجسام البارزة في خلفيات معقدة، وحوافه قد تكون أقل دقة. النتيجة تعتمد على الصورة وليست مضمونة لكل مشهد.",
+        "Two free open models run in your browser; your image is never uploaded. On first use only, the model downloads from Hugging Face and the library from jsDelivr, then both are cached. People mode MODNet (~7MB model, plus the runtime library on first use) is best for portraits and hair; general U²-Netp (~5MB) is for products and salient objects in complex backgrounds, with possibly rougher edges. Results depend on the image and are not guaranteed for every scene.")}
  ${drop("aibgFile","image/*",false,"اختر صورة شخص أو منتج","Choose a photo of a person or product")}
  <div class="row"><div class="field"><label>${L("وضع الإزالة","Removal mode")}</label>
   <select id="aibgMode">
@@ -44,8 +44,8 @@ const aibgHTML=`
 
 const enhanceHTML=`
 <div class="panel" id="panel-enhance">
- ${note("وضعان حقيقيان: تكبير ذكي ×2 بنموذج Swin2SR الخفيف المفتوح (نحو 8MB يُحمَّل أول مرة من Hugging Face) وهو الأنسب للصور الصغيرة أو القديمة؛ يُصغَّر الإدخال إلى 640px كحد أقصى لذاكرة الجوال ثم يُكبَّر ×2، فلا يعد باسترجاع تفاصيل غير موجودة. ووضع تحسين فوري بكامل الحجم دون نموذج: موازنة إضاءة ولون وحدة. صورتك لا تُرفع في الحالين.",
-        "Two real modes: AI ×2 upscale with the open lightweight Swin2SR model (~8MB downloaded once from Hugging Face), best for small or old images; input is capped at 640px for phone memory then upscaled ×2, and it cannot restore detail that is not there. Plus instant full-size enhancement without a model: light, colour and sharpness balancing. Your image is never uploaded in either mode.")}
+ ${note("وضعان حقيقيان: تكبير ذكي ×2 بنموذج Swin2SR الخفيف المفتوح (يُحمَّل النموذج ومكتبة التشغيل أول مرة من Hugging Face وjsDelivr) وهو الأنسب للصور الصغيرة أو القديمة؛ يُصغَّر الإدخال إلى 640px كحد أقصى لذاكرة الجوال ثم يُكبَّر ×2، فلا يعد باسترجاع تفاصيل غير موجودة. ووضع تحسين فوري بكامل الحجم دون نموذج: موازنة إضاءة ولون وحدة. صورتك لا تُرفع في الحالين.",
+        "Two real modes: AI ×2 upscale with the open lightweight Swin2SR model (model and runtime library download once from Hugging Face and jsDelivr), best for small or old images; input is capped at 640px for phone memory then upscaled ×2, and it cannot restore detail that is not there. Plus instant full-size enhancement without a model: light, colour and sharpness balancing. Your image is never uploaded in either mode.")}
  ${drop("enhFile","image/*",false,"اختر صورة لتحسينها","Choose an image to enhance")}
  <div class="row">
   <div class="field"><label>${L("الوضع","Mode")}</label><select id="enhMode">
@@ -103,8 +103,8 @@ panelsEl.insertAdjacentHTML("beforeend",aibgHTML+enhanceHTML+productHTML);
 
 /* ---------- shared model loading ---------- */
 let tfPromise=null;
-function loadTransformers(onp){
-  if(!tfPromise)tfPromise=import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm");
+function loadTransformers(){
+  if(!tfPromise)tfPromise=import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm").catch(e=>{tfPromise=null;throw e});
   return tfPromise;
 }
 const pipes={};
@@ -115,7 +115,8 @@ async function getPipe(task,model,progressId){
   const cb=p=>{if(p&&p.status==="progress"&&typeof p.progress==="number")setP(progressId,Math.round(p.progress),t("جارٍ تحميل النموذج أول مرة… ","Downloading model (first use)… ")+Math.round(p.progress)+"%")};
   let pipe=null,lastErr=null;
   const attempts=[];
-  if(navigator.gpu)attempts.push({device:"webgpu",dtype:"fp16"});
+  /* MODNet is known to produce corrupted mattes on WebGPU; keep it on WASM q8 (~7MB). */
+  if(!/modnet/i.test(model)&&navigator.gpu)attempts.push({device:"webgpu",dtype:"fp16"});
   attempts.push({device:"wasm",dtype:"q8"},{device:"wasm",dtype:"fp32"});
   for(const opt of attempts){
     try{pipe=await pipeline(task,model,{...opt,progress_callback:cb});break}catch(e){lastErr=e;pipe=null}
@@ -144,7 +145,7 @@ async function modnetCut(file,progressId){
 }
 let ortPromise=null,u2Session=null;
 async function u2netCut(img,progressId){
-  if(!ortPromise)ortPromise=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+  if(!ortPromise)ortPromise=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js";s.onload=res;s.onerror=()=>{ortPromise=null;s.remove();rej(new Error("ort-load"))};document.head.appendChild(s)});
   await ortPromise;
   const ort=window.ort;if(!ort)throw new Error("ort");
   ort.env.wasm.wasmPaths="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";

@@ -304,9 +304,10 @@ $("#pcmpBtn").addEventListener("click",async()=>{
   const msg=$("#pcmpMsg"),btn=$("#pcmpBtn");
   const file=$("#pcmpFile").files[0];
   if(!file){showMsg(msg,t("اختر ملف PDF أولًا.","Choose a PDF first."),false);return}
+  if(window.ROZSH_loadLib)await window.ROZSH_loadLib("pdf");
   if(!window.pdfjsLib||!window.PDFLib){
-    showMsg(msg,t("تعذّر تحميل مكتبات معالجة PDF (pdf.js وpdf-lib). تحقق من اتصالك ثم أعد تحميل الصفحة وحاول مجددًا.",
-                  "Could not load the PDF libraries (pdf.js and pdf-lib). Check your connection, reload the page and try again."),false);
+    showMsg(msg,t("تعذّر تحميل مكتبات معالجة PDF (pdf.js وpdf-lib). تحقق من اتصالك وحاول مجددًا.",
+                  "Could not load the PDF libraries (pdf.js and pdf-lib). Check your connection and try again."),false);
     return;
   }
   const presets={high:{scale:2,jpeg:0.82},medium:{scale:1.5,jpeg:0.68},small:{scale:1,jpeg:0.5}};

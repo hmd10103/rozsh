@@ -51,7 +51,7 @@ main{position:relative;z-index:1}
 .hero{text-align:center;padding:64px 0 34px}
 .badge{display:inline-flex;gap:8px;align-items:center;padding:7px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-weight:700;font-size:.9rem}
 .badge i{width:9px;height:9px;border-radius:50%;background:var(--ok);display:inline-block}
-.hero h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.25;margin:20px auto 12px;max-width:850px;font-weight:900}
+.hero h1,.hero .hero-title{font-size:clamp(2.1rem,6vw,4rem);line-height:1.25;margin:20px auto 12px;max-width:850px;font-weight:900}
 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{color:var(--muted);font-size:clamp(1rem,2.4vw,1.22rem);max-width:720px;margin:0 auto 26px}
 .hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
@@ -159,7 +159,7 @@ html[lang="en"] .hero-logo .logo-ar{display:none}
 @keyframes heroIn{from{opacity:0;transform:translateY(26px) scale(.975)}to{opacity:1;transform:none}}
 .badge{background:color-mix(in srgb,var(--card) 72%,transparent);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 30%,transparent)}
 .badge i{box-shadow:0 0 12px var(--ok)}
-.hero h1{letter-spacing:-.5px;text-shadow:0 14px 44px rgba(0,0,0,.35)}
+.hero h1,.hero .hero-title{letter-spacing:-.5px;text-shadow:0 14px 44px rgba(0,0,0,.35)}
 .grad{background:linear-gradient(92deg,var(--accent3),var(--accent),var(--accent2),var(--gold));-webkit-background-clip:text;background-clip:text}
 .btn{box-shadow:0 16px 38px color-mix(in srgb,var(--accent) 48%,transparent),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .2s,filter .2s,box-shadow .2s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 22px 48px color-mix(in srgb,var(--accent) 58%,transparent)}
@@ -188,7 +188,7 @@ footer{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--car
 @media(max-width:400px){.grid{grid-template-columns:1fr}}
 @media(min-width:641px) and (max-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}}
 @media(prefers-reduced-motion:reduce){.hero-logo,.tool-card{animation:none}.tool-card,.btn,.chip{transition:none}}
-h1,h2,h3,.brand,.btn,.chip,.icon-btn{font-family:"Cairo","Inter","IBM Plex Sans Arabic",system-ui,sans-serif;letter-spacing:0}h1{font-weight:900}h2,h3{font-weight:800}body{font-weight:500}p,li{line-height:1.9}
+h1,.hero-title,h2,h3,.brand,.btn,.chip,.icon-btn{font-family:"Cairo","Inter","IBM Plex Sans Arabic",system-ui,sans-serif;letter-spacing:0}h1,.hero-title{font-weight:900}h2,h3{font-weight:800}body{font-weight:500}p,li{line-height:1.9}
 /* ===== NOVISTA-style top bar ===== */
 header{border-bottom:1px solid color-mix(in srgb,var(--gold) 28%,var(--line))}
 .nav{padding:10px 0;gap:16px;flex-wrap:nowrap}
@@ -243,9 +243,9 @@ img,canvas,video,svg{max-width:100%}
 .wrap{width:100%}
 header{width:100%;max-width:100vw}
 main,section,.hero,.workspace,.panel,.tool-card,.ai-card,details,.ad-slot{min-width:0;max-width:100%}
-p,li,h1,h2,h3,summary,.sec-head p,.tool-card p,.ai-card p{overflow-wrap:break-word}
+p,li,h1,.hero-title,h2,h3,summary,.sec-head p,.tool-card p,.ai-card p{overflow-wrap:break-word}
 .hero{max-width:100%}
-.hero h1{max-width:min(850px,100%)}
+.hero h1,.hero .hero-title{max-width:min(850px,100%)}
 .hero p{width:min(720px,100%);max-width:100%;padding-inline:2px}
 .badge{display:flex;width:fit-content;max-width:100%;margin-inline:auto;text-align:center}
 .badge>i{flex:0 0 auto}
@@ -289,7 +289,7 @@ section[id],details[id],.workspace{scroll-margin-top:98px}
 @media(max-width:640px){
  .hero{padding-top:28px}
  .hero-logo{max-width:100%}
- .hero h1{font-size:clamp(1.85rem,8.5vw,2.4rem);line-height:1.35}
+ .hero h1,.hero .hero-title{font-size:clamp(1.85rem,8.5vw,2.4rem);line-height:1.35}
  .hero p{font-size:1rem;line-height:1.85}
  .badge{font-size:.84rem;padding:7px 12px;border-radius:18px}
  .hero-cta .btn{flex:1 1 150px;padding-inline:14px}
@@ -485,5 +485,19 @@ section[id],details[id],.workspace{scroll-margin-top:90px}
 .page-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 8px 22px rgba(139,92,246,.40)}
 .page-btn:disabled{opacity:.45;cursor:not-allowed}
 .page-nav{padding-inline:20px}
+.page-status{flex:1 1 100%;text-align:center;color:var(--muted);font-weight:700;font-size:.95rem;margin-top:2px}
 @media(max-width:640px){.pagination{gap:6px;margin-top:22px}.page-btn{min-width:46px;min-height:48px;padding:8px 10px;border-radius:12px}.page-nav{flex:1 1 38%;padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){.page-btn{transition:none}.page-btn:hover:not(:disabled){transform:none}}
+
+/* Google readiness: accessibility, reserved ad space (no ads active), privacy dialog */
+:focus-visible{outline:3px solid var(--gold,#f5c451);outline-offset:3px}
+.skip-link{position:fixed;top:10px;inset-inline-start:10px;z-index:300;background:var(--card);color:var(--text);border:2px solid var(--gold,#f5c451);border-radius:12px;padding:12px 18px;font-weight:800;transform:translateY(-180%);transition:transform .2s}
+.skip-link:focus{transform:none}
+.ad-slot{min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;contain:layout style}
+@media(min-width:768px){.ad-slot{min-height:180px}}
+.privacy-settings-btn{background:none;border:0;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:10px 6px;min-height:44px}
+.privacy-dialog{max-width:min(620px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--text);padding:26px;box-shadow:var(--shadow)}
+.privacy-dialog::backdrop{background:rgba(0,0,0,.62)}
+.privacy-dialog h2{margin-top:0}.privacy-dialog a{font-weight:800}
+.privacy-dialog .privacy-close{min-height:48px;padding:12px 22px;border-radius:14px;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font:inherit;font-weight:900;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.skip-link{transition:none}}

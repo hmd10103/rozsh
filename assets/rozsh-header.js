@@ -96,3 +96,45 @@
    window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
  });
 })();
+
+/* Google readiness: skip link, labelled reserved ad spaces, privacy/ad information.
+   No advertising, analytics or advertising cookies are loaded by this code. */
+(function(){
+ if(window.__rozshGoogleReady)return;window.__rozshGoogleReady=true;
+ var en=document.documentElement.lang==='en';
+ var main=document.querySelector('main');
+ if(main){
+   if(!main.id)main.id='main-content';
+   if(!main.hasAttribute('tabindex'))main.setAttribute('tabindex','-1');
+   var skip=document.createElement('a');skip.className='skip-link';skip.href='#'+main.id;
+   skip.textContent=en?'Skip to main content':'تخطَّ إلى المحتوى الرئيسي';
+   document.body.insertBefore(skip,document.body.firstChild);
+ }
+ document.querySelectorAll('.ad-slot').forEach(function(slot){
+   slot.setAttribute('role','complementary');
+   slot.setAttribute('aria-label',en?'Reserved advertising space — no ad is active':'مساحة إعلانية محجوزة — لا إعلان يعمل حاليًا');
+   slot.dataset.adStatus='reserved-not-active';
+ });
+ var footer=document.querySelector('footer .wrap')||document.querySelector('footer');
+ if(!footer||document.querySelector('.privacy-settings-btn'))return;
+ var p=document.createElement('p');
+ var btn=document.createElement('button');btn.type='button';btn.className='privacy-settings-btn';
+ btn.textContent=en?'Privacy & ad information':'معلومات الخصوصية والإعلانات';
+ btn.setAttribute('aria-haspopup','dialog');
+ var about=document.createElement('a');about.href=en?'/en/about/':'/about/';
+ about.textContent=en?'About ROZSH':'من نحن';about.style.fontWeight='800';about.style.marginInlineEnd='14px';
+ p.appendChild(about);p.appendChild(btn);footer.appendChild(p);
+ var dlg=document.createElement('dialog');dlg.className='privacy-dialog';
+ dlg.setAttribute('aria-labelledby','rozshPrivacyDialogTitle');
+ dlg.innerHTML=en
+  ?'<h2 id="rozshPrivacyDialogTitle">Privacy &amp; ad information</h2><p>No advertising, tracking analytics or advertising cookies run on ROZSH in the current version. Reserved ad spaces are placeholders only.</p><p>The site stores preferences such as language, theme and light/dark mode, and some tools may store drafts or scores, in your browser’s local storage on your device. You can delete this site data in your browser settings.</p><p>If Google AdSense is enabled in the future, Google and its partners may use cookies and identifiers as described in our <a href="/en/privacy/">Privacy Policy</a>. You will be able to control ad personalisation in <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>. Visitors in the EEA, UK and Switzerland will be asked through a Google-certified consent platform before personalised ads are served there.</p><button type="button" class="privacy-close">Close</button>'
+  :'<h2 id="rozshPrivacyDialogTitle">معلومات الخصوصية والإعلانات</h2><p>لا تعمل في ROZSH حاليًا إعلانات ولا تحليلات تتبعية ولا ملفات تعريف ارتباط إعلانية، والمساحات الإعلانية الظاهرة مواضع محجوزة فقط.</p><p>يحفظ الموقع تفضيلات مثل اللغة والثيم والوضع الليلي/النهاري، وقد تحفظ بعض الأدوات مسودات أو نتائج، في التخزين المحلي لمتصفحك على جهازك. يمكنك حذف بيانات هذا الموقع من إعدادات متصفحك.</p><p>إذا فُعّلت إعلانات Google AdSense مستقبلًا، فقد تستخدم Google وشركاؤها ملفات تعريف ارتباط ومعرّفات كما هو موضح في <a href="/privacy/">سياسة الخصوصية</a>، وستتمكن من التحكم في تخصيص الإعلانات من <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">إعدادات إعلانات Google</a>. وسيُطلب اختيار زوار المنطقة الاقتصادية الأوروبية والمملكة المتحدة وسويسرا عبر منصة موافقة معتمدة من Google قبل عرض إعلانات مخصصة هناك.</p><button type="button" class="privacy-close">إغلاق</button>';
+ document.body.appendChild(dlg);
+ var close=dlg.querySelector('.privacy-close');
+ btn.addEventListener('click',function(){
+   if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
+   close.focus();
+ });
+ close.addEventListener('click',function(){dlg.close();btn.focus()});
+ dlg.addEventListener('click',function(e){if(e.target===dlg){dlg.close();btn.focus()}});
+})();

@@ -73,6 +73,8 @@ const TOOL_ORDER=["product","enhance","aibg","uuid","base64","json","color","age
 const ORDERED_TOOLS=[...TOOL_ORDER.map(id=>TOOLS.find(x=>x.id===id)).filter(Boolean),...TOOLS.filter(x=>!TOOL_ORDER.includes(x.id))];
 const PAGE_SIZE=12;
 let currentPage=1;
+const fmtNum=n=>lang==="ar"?String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]):String(n);
+const toolCountLabel=n=>lang==="ar"?(n===1?"أداة واحدة":n===2?"أداتان":fmtNum(n)+(n>=3&&n<=10?" أدوات":" أداة")):n+(n===1?" tool":" tools");
 function renderCards(){
   $("#toolGrid").innerHTML=ORDERED_TOOLS.map(x=>`
    <a class="tool-card" href="${lang==="ar"?"/tools/":"/en/tools/"}${ROZSH_SLUGS[x.id]}/" data-tool="${x.id}" data-cat="${x.cat}" data-kw="${(x.ar+" "+x.en+" "+x.kw).toLowerCase()}" style="--c1:${x.c1};--c2:${x.c2};text-decoration:none;display:block">
@@ -117,12 +119,13 @@ function applyFilter(resetPage){
   $("#emptyMsg").style.display=matched.length?"none":"block";
   const nav=paginationNav();
   if(nav){
-    if(totalPages<=1){nav.innerHTML="";nav.style.display="none";}
+    nav.style.display="";
+    const status=`<span class="page-status" role="status" aria-live="polite">${lang==="ar"?`الصفحة ${fmtNum(currentPage)} من ${fmtNum(totalPages)} — ${toolCountLabel(matched.length)}`:`Page ${currentPage} of ${totalPages} — ${toolCountLabel(matched.length)}`}</span>`;
+    if(totalPages<=1){nav.innerHTML=status;}
     else{
-      nav.style.display="";
       const nums=Array.from({length:totalPages},(_,i)=>i+1).map(p=>
-        `<button type="button" class="page-btn${p===currentPage?" active":""}" data-page="${p}"${p===currentPage?' aria-current="page"':""} aria-label="${t("صفحة","Page")} ${p}">${p}</button>`).join("");
-      nav.innerHTML=`<button type="button" class="page-btn page-nav" data-page="${currentPage-1}"${currentPage===1?" disabled":""} aria-label="${t("الصفحة السابقة","Previous page")}">${t("السابق","Previous")}</button>${nums}<button type="button" class="page-btn page-nav" data-page="${currentPage+1}"${currentPage===totalPages?" disabled":""} aria-label="${t("الصفحة التالية","Next page")}">${t("التالي","Next")}</button>`;
+        `<button type="button" class="page-btn${p===currentPage?" active":""}" data-page="${p}"${p===currentPage?' aria-current="page"':""} aria-label="${t("صفحة","Page")} ${fmtNum(p)}">${fmtNum(p)}</button>`).join("");
+      nav.innerHTML=`<button type="button" class="page-btn page-nav" data-page="${currentPage-1}"${currentPage===1?" disabled":""} aria-label="${t("الصفحة السابقة","Previous page")}">${t("السابق","Previous")}</button>${nums}<button type="button" class="page-btn page-nav" data-page="${currentPage+1}"${currentPage===totalPages?" disabled":""} aria-label="${t("الصفحة التالية","Next page")}">${t("التالي","Next")}</button>${status}`;
     }
   }
 }
@@ -387,16 +390,36 @@ $("#crpBtn").addEventListener("click",()=>{
 });
 
 /* ---------- PDF tools (pdf-lib via CDN) ---------- */
-function pdfLibReady(msgEl){
-  if(window.PDFLib)return true;
-  showMsg(msgEl,t("تعذّر تحميل مكتبة PDF. تحقق من اتصالك ثم أعد تحميل الصفحة.","Could not load the PDF library. Check your connection and reload."),false);
+
+/* Lazy-load heavy CDN libraries only when a tool actually needs them. */
+const ROZSH_LIB_URLS={pdf:"https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js",qr:"https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"};
+const rozshLibPromises={};
+window.ROZSH_loadLib=function(key){
+  if(key==="pdf"&&window.PDFLib)return Promise.resolve(true);
+  if(key==="qr"&&window.QRCode)return Promise.resolve(true);
+  if(rozshLibPromises[key])return rozshLibPromises[key];
+  const p=new Promise(resolve=>{
+    const s=document.createElement("script");
+    s.src=ROZSH_LIB_URLS[key];s.async=true;
+    s.onload=()=>resolve(key==="pdf"?!!window.PDFLib:!!window.QRCode);
+    s.onerror=()=>{delete rozshLibPromises[key];s.remove();resolve(false)};
+    document.head.appendChild(s);
+  });
+  rozshLibPromises[key]=p;
+  p.then(ok=>{if(!ok&&rozshLibPromises[key]===p)delete rozshLibPromises[key]});
+  return p;
+};
+async function pdfLibReady(msgEl){
+  showMsg(msgEl,t("جارٍ تحميل مكتبة PDF…","Loading the PDF library…"),true);
+  if(await window.ROZSH_loadLib("pdf"))return true;
+  showMsg(msgEl,t("تعذّر تحميل مكتبة PDF. تحقق من اتصالك وحاول مجددًا.","Could not load the PDF library. Check your connection and try again."),false);
   return false;
 }
 $("#mrgFiles").addEventListener("change",e=>listFiles(e.target,"mrgFilesList"));
 $("#splFile").addEventListener("change",e=>listFiles(e.target,"splFileList"));
 $("#ipdFiles").addEventListener("change",e=>listFiles(e.target,"ipdFilesList"));
 $("#mrgBtn").addEventListener("click",async()=>{
-  const msg=$("#mrgMsg");if(!pdfLibReady(msg))return;
+  const msg=$("#mrgMsg");if(!await pdfLibReady(msg))return;
   const files=[...$("#mrgFiles").files];
   if(files.length<2){showMsg(msg,t("اختر ملفين على الأقل للدمج.","Choose at least two files to merge."),false);return}
   try{
@@ -422,7 +445,7 @@ function parsePages(str,total){
   return [...set].sort((a,b)=>a-b);
 }
 $("#splBtn").addEventListener("click",async()=>{
-  const msg=$("#splMsg");if(!pdfLibReady(msg))return;
+  const msg=$("#splMsg");if(!await pdfLibReady(msg))return;
   const file=$("#splFile").files[0];
   if(!file){showMsg(msg,t("اختر ملف PDF أولًا.","Choose a PDF first."),false);return}
   try{
@@ -437,7 +460,7 @@ $("#splBtn").addEventListener("click",async()=>{
   }catch(e){showMsg(msg,t("تعذّرت قراءة الملف — قد يكون محميًا أو تالفًا.","Could not read the file — it may be protected or damaged."),false)}
 });
 $("#ipdBtn").addEventListener("click",async()=>{
-  const msg=$("#ipdMsg");if(!pdfLibReady(msg))return;
+  const msg=$("#ipdMsg");if(!await pdfLibReady(msg))return;
   const files=[...$("#ipdFiles").files];
   if(!files.length){showMsg(msg,t("اختر صورة واحدة على الأقل.","Choose at least one image."),false);return}
   try{
@@ -468,7 +491,8 @@ $("#qrSize").addEventListener("input",e=>$("#qrSizeVal").textContent=e.target.va
 $("#qrBtn").addEventListener("click",async()=>{
   const msg=$("#qrMsg");const text=$("#qrText").value.trim();
   if(!text){showMsg(msg,t("أدخل نصًا أو رابطًا أولًا.","Enter text or a link first."),false);return}
-  if(!window.QRCode){showMsg(msg,t("تعذّر تحميل مكتبة QR. تحقق من اتصالك ثم أعد تحميل الصفحة.","Could not load the QR library. Check your connection and reload."),false);return}
+  showMsg(msg,t("جارٍ تحميل مكتبة QR…","Loading the QR library…"),true);
+  if(!await window.ROZSH_loadLib("qr")){showMsg(msg,t("تعذّر تحميل مكتبة QR. تحقق من اتصالك وحاول مجددًا.","Could not load the QR library. Check your connection and try again."),false);return}
   try{
     await window.QRCode.toCanvas($("#qrCanvas"),text,{width:+$("#qrSize").value,margin:2});
     $("#qrResult").classList.add("show");
@@ -663,4 +687,46 @@ document.addEventListener("click",e=>{if(!e.target.closest(".palette-wrap")){pal
    var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
    window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
  });
+})();
+
+/* Google readiness: skip link, labelled reserved ad spaces, privacy/ad information.
+   No advertising, analytics or advertising cookies are loaded by this code. */
+(function(){
+ if(window.__rozshGoogleReady)return;window.__rozshGoogleReady=true;
+ var en=document.documentElement.lang==='en';
+ var main=document.querySelector('main');
+ if(main){
+   if(!main.id)main.id='main-content';
+   if(!main.hasAttribute('tabindex'))main.setAttribute('tabindex','-1');
+   var skip=document.createElement('a');skip.className='skip-link';skip.href='#'+main.id;
+   skip.textContent=en?'Skip to main content':'تخطَّ إلى المحتوى الرئيسي';
+   document.body.insertBefore(skip,document.body.firstChild);
+ }
+ document.querySelectorAll('.ad-slot').forEach(function(slot){
+   slot.setAttribute('role','complementary');
+   slot.setAttribute('aria-label',en?'Reserved advertising space — no ad is active':'مساحة إعلانية محجوزة — لا إعلان يعمل حاليًا');
+   slot.dataset.adStatus='reserved-not-active';
+ });
+ var footer=document.querySelector('footer .wrap')||document.querySelector('footer');
+ if(!footer||document.querySelector('.privacy-settings-btn'))return;
+ var p=document.createElement('p');
+ var btn=document.createElement('button');btn.type='button';btn.className='privacy-settings-btn';
+ btn.textContent=en?'Privacy & ad information':'معلومات الخصوصية والإعلانات';
+ btn.setAttribute('aria-haspopup','dialog');
+ var about=document.createElement('a');about.href=en?'/en/about/':'/about/';
+ about.textContent=en?'About ROZSH':'من نحن';about.style.fontWeight='800';about.style.marginInlineEnd='14px';
+ p.appendChild(about);p.appendChild(btn);footer.appendChild(p);
+ var dlg=document.createElement('dialog');dlg.className='privacy-dialog';
+ dlg.setAttribute('aria-labelledby','rozshPrivacyDialogTitle');
+ dlg.innerHTML=en
+  ?'<h2 id="rozshPrivacyDialogTitle">Privacy &amp; ad information</h2><p>No advertising, tracking analytics or advertising cookies run on ROZSH in the current version. Reserved ad spaces are placeholders only.</p><p>The site stores preferences such as language, theme and light/dark mode, and some tools may store drafts or scores, in your browser’s local storage on your device. You can delete this site data in your browser settings.</p><p>If Google AdSense is enabled in the future, Google and its partners may use cookies and identifiers as described in our <a href="/en/privacy/">Privacy Policy</a>. You will be able to control ad personalisation in <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>. Visitors in the EEA, UK and Switzerland will be asked through a Google-certified consent platform before personalised ads are served there.</p><button type="button" class="privacy-close">Close</button>'
+  :'<h2 id="rozshPrivacyDialogTitle">معلومات الخصوصية والإعلانات</h2><p>لا تعمل في ROZSH حاليًا إعلانات ولا تحليلات تتبعية ولا ملفات تعريف ارتباط إعلانية، والمساحات الإعلانية الظاهرة مواضع محجوزة فقط.</p><p>يحفظ الموقع تفضيلات مثل اللغة والثيم والوضع الليلي/النهاري، وقد تحفظ بعض الأدوات مسودات أو نتائج، في التخزين المحلي لمتصفحك على جهازك. يمكنك حذف بيانات هذا الموقع من إعدادات متصفحك.</p><p>إذا فُعّلت إعلانات Google AdSense مستقبلًا، فقد تستخدم Google وشركاؤها ملفات تعريف ارتباط ومعرّفات كما هو موضح في <a href="/privacy/">سياسة الخصوصية</a>، وستتمكن من التحكم في تخصيص الإعلانات من <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">إعدادات إعلانات Google</a>. وسيُطلب اختيار زوار المنطقة الاقتصادية الأوروبية والمملكة المتحدة وسويسرا عبر منصة موافقة معتمدة من Google قبل عرض إعلانات مخصصة هناك.</p><button type="button" class="privacy-close">إغلاق</button>';
+ document.body.appendChild(dlg);
+ var close=dlg.querySelector('.privacy-close');
+ btn.addEventListener('click',function(){
+   if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
+   close.focus();
+ });
+ close.addEventListener('click',function(){dlg.close();btn.focus()});
+ dlg.addEventListener('click',function(e){if(e.target===dlg){dlg.close();btn.focus()}});
 })();
