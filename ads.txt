@@ -1,5 +1,1 @@
-# ROZSH ads.txt - READY TEMPLATE, ADS ARE NOT ACTIVE YET
-# After creating the owner's Google AdSense account, replace pub-0000000000000000
-# below with the real publisher ID and remove the leading # from that line.
-# Do not publish a fake publisher ID as an authorized seller.
-# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+google.com, pub-0841083238551769, DIRECT, f08c47fec0942fa0
