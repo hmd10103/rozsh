@@ -1,5 +1,6 @@
 /* ROZSH AI tools 2 — free open models in the browser:
-   OPUS-MT ar<->en translation (Apache-2.0), YOLOS-tiny object detection
+   Chrome Translator API first for ar<->en when supported, OPUS-MT
+   (Apache-2.0) automatic fallback, YOLOS-tiny object detection
    (Apache-2.0), Whisper-tiny speech recognition (MIT). Models download
    once from Hugging Face, library from jsDelivr; content never uploads. */
 (function(){
@@ -16,8 +17,8 @@ function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectUR
 
 const translateHTML=`
 <div class="panel" id="panel-aitranslate">
- ${note("ترجمة حقيقية بنموذجي OPUS-MT المفتوحين داخل متصفحك، ونصك لا يُرفع. تنبيه حجم بصراحة: كل اتجاه نموذج مستقل نحو 105MB مضغوطًا، إضافة إلى مكتبة التشغيل نحو 20MB أول مرة، ثم يُحفظان في ذاكرة المتصفح؛ فأول تحميل ثقيل ويفضّل Wi-Fi، والجوال أبطأ من الحاسوب. الترجمة آلية وقد تخطئ في المصطلحات والسياق، فراجعها قبل الاعتماد عليها رسميًا. الحد 1000 حرف في المرة.",
-        "Real translation with the open OPUS-MT models in your browser; your text is never uploaded. Honest size warning: each direction is a separate ~105MB quantized model, plus ~20MB runtime library on first use, then both are cached — the first download is heavy, Wi-Fi is recommended, and phones are slower than computers. Machine translation can err on terms and context, so review before official use. Limit: 1000 characters at a time.")}
+ ${note("ترجمة حقيقية داخل متصفحك ونصك لا يُرفع. المسار الأول Translator API المدمج في Chrome على الأجهزة المدعومة للعربية، وقد ينزّل Chrome حزمة لغة أول مرة ويدير حجمها وتخزينها بنفسه. إن لم يدعمه جهازك أو متصفحك أو فشل، ينتقل تلقائيًا إلى نموذجي OPUS-MT المفتوحين: كل اتجاه نحو 105MB مضغوطًا إضافة إلى مكتبة التشغيل نحو 20MB أول مرة، ثم يُحفظان في ذاكرة المتصفح؛ فهذا البديل ثقيل ويفضّل Wi-Fi، والجوال أبطأ من الحاسوب. الترجمة آلية وقد تخطئ في المصطلحات والسياق، فراجعها قبل الاعتماد عليها رسميًا. الحد 1000 حرف في المرة.",
+        "Real translation in your browser; your text is never uploaded. The first path is Chrome's built-in Translator API on devices that support Arabic; Chrome may download a language pack on first use and manages its size and storage itself. If your device or browser does not support it, or it fails, the tool automatically falls back to the open OPUS-MT models: each direction is ~105MB quantized plus ~20MB runtime library on first use, then cached — that fallback is heavy, Wi-Fi is recommended, and phones are slower than computers. Machine translation can err on terms and context, so review before official use. Limit: 1000 characters at a time.")}
  <div class="row"><div class="field"><label>${L("اتجاه الترجمة","Direction")}</label>
   <select id="trDir"><option value="ar-en">${t("العربية ← الإنجليزية","Arabic → English")}</option><option value="en-ar">${t("الإنجليزية ← العربية","English → Arabic")}</option></select></div>
   <div class="field"><label>&nbsp;</label><button class="btn ghost" type="button" id="trSwap">${L("بدّل الاتجاه ⇄","Swap direction ⇄")}</button></div></div>
@@ -91,24 +92,58 @@ $("#trSwap").addEventListener("click",()=>{
   const d=$("#trDir");d.value=d.value==="ar-en"?"en-ar":"ar-en";
   const a=$("#trIn").value;$("#trIn").value=$("#trOut").value;$("#trOut").value=a;
 });
+const nativeTranslators={};
+async function translateNative(text,dir){
+  if(!("Translator" in self)||!self.Translator||typeof self.Translator.availability!=="function"||typeof self.Translator.create!=="function")throw new Error("unsupported");
+  const options=dir==="ar-en"?{sourceLanguage:"ar",targetLanguage:"en"}:{sourceLanguage:"en",targetLanguage:"ar"};
+  const availability=await self.Translator.availability(options);
+  if(availability==="unavailable")throw new Error("unavailable");
+  if(!nativeTranslators[dir]){
+    setP("trProgress",availability==="available"?100:0,t(availability==="available"?"جارٍ الترجمة بمترجم Chrome المدمج…":"جارٍ تنزيل حزمة لغة Chrome أول مرة…",availability==="available"?"Translating with Chrome's built-in translator…":"Downloading Chrome language pack (first use)…"));
+    nativeTranslators[dir]=await self.Translator.create({...options,monitor(m){
+      m.addEventListener("downloadprogress",e=>{
+        const pct=Math.round((Number(e.loaded)||0)*100);
+        setP("trProgress",pct,t("جارٍ تنزيل حزمة لغة Chrome أول مرة… ","Downloading Chrome language pack (first use)… ")+pct+"%");
+      });
+    }});
+  }
+  setP("trProgress",100,t("جارٍ الترجمة بمترجم Chrome المدمج…","Translating with Chrome's built-in translator…"));
+  const out=await nativeTranslators[dir].translate(text);
+  if(!out||!String(out).trim())throw new Error("empty");
+  return String(out);
+}
+async function translateOpus(text,dir){
+  const model=dir==="ar-en"?"Xenova/opus-mt-ar-en":"Xenova/opus-mt-en-ar";
+  const pipe=await getPipe("translation",model,"trProgress");
+  setP("trProgress",100,t("جارٍ الترجمة بنموذج OPUS-MT البديل…","Translating with the OPUS-MT fallback…"));
+  const parts=text.match(/[^.!؟?\n]+[.!؟?\n]*/g)||[text];
+  const out=[];
+  for(const part of parts){
+    const p=part.trim();if(!p)continue;
+    const r=await pipe(p,{max_new_tokens:256});
+    out.push((r&&r[0]&&r[0].translation_text)||"");
+  }
+  const joined=out.join(" ").trim();
+  if(!joined)throw new Error("empty");
+  return joined;
+}
 $("#trBtn").addEventListener("click",async()=>{
   const text=$("#trIn").value.trim(),msg=$("#trMsg");
   if(!text)return fail("trMsg","اكتب نصًا أولًا.","Write some text first.");
-  const btn=$("#trBtn");btn.disabled=true;
+  const btn=$("#trBtn"),dir=$("#trDir").value;btn.disabled=true;
   try{
-    const model=$("#trDir").value==="ar-en"?"Xenova/opus-mt-ar-en":"Xenova/opus-mt-en-ar";
-    const pipe=await getPipe("translation",model,"trProgress");
-    setP("trProgress",100,t("جارٍ الترجمة…","Translating…"));
-    const parts=text.match(/[^.!؟?\n]+[.!؟?\n]*/g)||[text];
-    const out=[];
-    for(const part of parts){
-      const p=part.trim();if(!p)continue;
-      const r=await pipe(p,{max_new_tokens:256});
-      out.push((r&&r[0]&&r[0].translation_text)||"");
+    let out,path;
+    try{
+      out=await translateNative(text,dir);
+      path=t("تمت الترجمة بمترجم Chrome المدمج ✓ راجعها قبل الاعتماد عليها.","Translated with Chrome's built-in translator ✓ Review before relying on it.");
+    }catch(nativeError){
+      setP("trProgress",0,t("مترجم Chrome غير متاح أو فشل؛ جارٍ استخدام OPUS-MT البديل…","Chrome translator unavailable or failed; using the OPUS-MT fallback…"));
+      out=await translateOpus(text,dir);
+      path=t("تمت الترجمة بنموذج OPUS-MT البديل ✓ راجعها قبل الاعتماد عليها.","Translated with the OPUS-MT fallback ✓ Review before relying on it.");
     }
-    $("#trOut").value=out.join(" ");
-    showMsg(msg,t("تمت الترجمة ✓ راجعها قبل الاعتماد عليها.","Translated ✓ Review before relying on it."),true);
-  }catch(e){fail("trMsg","تعذّر تحميل النموذج أو الترجمة. تحقق من الاتصال وحاول مجددًا.","Could not load the model or translate. Check your connection and retry.")}
+    $("#trOut").value=out;
+    showMsg(msg,path,true);
+  }catch(e){fail("trMsg","تعذّرت الترجمة بالمسارين. تحقق من الاتصال وحاول مجددًا.","Translation failed on both paths. Check your connection and retry.")}
   setP("trProgress",null);btn.disabled=false;
 });
 $("#trCopy").addEventListener("click",()=>copyText($("#trOut").value,$("#trMsg")));
