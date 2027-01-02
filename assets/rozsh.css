@@ -524,3 +524,14 @@ section[id],details[id],.workspace{scroll-margin-top:90px}
 @media (prefers-reduced-motion:reduce){
   #scroll-progress{transition:none}
 }
+
+/* UX critique pass: badges, favorites, hints, trust line */
+.ai-badge{display:inline-block;margin-top:10px;margin-inline-end:6px;padding:3px 10px;border-radius:999px;font-size:.74rem;font-weight:800;background:color-mix(in srgb,var(--gold,#f59e0b) 18%,transparent);color:var(--gold,#b45309);position:relative;z-index:1}
+.tool-card,.ai-card{position:relative}
+.fav-star{position:absolute;top:12px;inset-inline-end:14px;font-size:1.25rem;line-height:1;color:var(--muted);cursor:pointer;z-index:2;padding:4px}
+.fav-star.on{color:#f59e0b}
+.similar-hint{margin:10px 0 0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--accent,#8b5cf6) 12%,transparent);font-size:.92rem}
+.example-btn{margin-top:10px}
+.trust-line{text-align:center;color:var(--muted);margin:26px auto;max-width:760px}
+.trust-line a{font-weight:800}
+@media(max-width:390px){.fav-star{top:8px;inset-inline-end:8px}.ai-badge{font-size:.7rem}}

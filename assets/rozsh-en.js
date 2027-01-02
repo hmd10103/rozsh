@@ -138,6 +138,50 @@ let currentPage=1;
 const fmtNum=n=>lang==="ar"?String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]):String(n);
 const toolCountLabel=n=>lang==="ar"?(n===1?"أداة واحدة":n===2?"أداتان":fmtNum(n)+(n>=3&&n<=10?" أدوات":" أداة")):n+(n===1?" tool":" tools");
 
+
+/* Language/size badges shown on the card BEFORE the click, so nobody is surprised inside. */
+const AI_BADGES={
+ caption:["إنجليزي فقط · تحميل أول ~235MB — Wi-Fi","English only · first download ~235MB — Wi-Fi"],
+ findobj:["وصف إنجليزي · نموذج داخل المتصفح","English description · in-browser model"],
+ clipclass:["تصنيفات إنجليزية · نموذج داخل المتصفح","English labels · in-browser model"],
+ imgsim:["بلا لغة · نموذج داخل المتصفح","Language-free · in-browser model"],
+ handwrite:["إنجليزي فقط · نموذج داخل المتصفح","English only · in-browser model"],
+ soundclass:["بلا لغة · نموذج داخل المتصفح","Language-free · in-browser model"],
+ aisummarize:["إنجليزي فقط · تحميل أول ثقيل — Wi-Fi","English only · heavy first download — Wi-Fi"],
+ textclassify:["إنجليزي فقط · نموذج داخل المتصفح","English only · in-browser model"],
+ emotion:["إنجليزي فقط · نموذج داخل المتصفح","English only · in-browser model"],
+ ner:["إنجليزي فقط · نموذج داخل المتصفح","English only · in-browser model"],
+ semsearch:["عربي وإنجليزي · تحميل أول ثقيل — Wi-Fi","Arabic & English · heavy first download — Wi-Fi"],
+ pose:["بلا لغة · نموذج داخل المتصفح","Language-free · in-browser model"],
+ depth:["بلا لغة · نموذج داخل المتصفح","Language-free · in-browser model"],
+ segment:["بلا لغة · نموذج داخل المتصفح","Language-free · in-browser model"],
+ classify:["أسماء إنجليزية · نموذج داخل المتصفح","English labels · in-browser model"],
+ similarity:["عربي وإنجليزي · تحميل أول ~135MB — Wi-Fi","Arabic & English · first download ~135MB — Wi-Fi"],
+ sentiment:["إنجليزي فقط · نموذج داخل المتصفح","English only · in-browser model"],
+ textqa:["إنجليزي فقط · نموذج داخل المتصفح","English only · in-browser model"],
+ aitranslate:["عربي ⇄ إنجليزي · مترجم Chrome أو بديل ~105MB","Arabic ⇄ English · Chrome translator or ~105MB fallback"],
+ detect:["بلا لغة · نموذج ~9MB","Language-free · ~9MB model"],
+ whisper:["عربي وإنجليزي · نموذج ~39MB","Arabic & English · ~39MB model"],
+ aibg:["بلا لغة · احترافي ~56MB أول مرة","Language-free · pro mode ~56MB first time"],
+ enhance:["بلا لغة · نموذج داخل المتصفح","Language-free · in-browser model"],
+ product:["عربي وإنجليزي · دون تحميل نموذج","Arabic & English · no model download"]};
+const badgeHtml=id=>AI_BADGES[id]?`<span class="ai-badge">${lang==="ar"?AI_BADGES[id][0]:AI_BADGES[id][1]}</span>`:"";
+/* Favorites, stored only on this device. */
+function favs(){try{return JSON.parse(localStorage.getItem("rozsh-favs")||"[]")}catch(e){return[]}}
+function isFav(id){return favs().includes(id)}
+function toggleFav(id){let f=favs();f=f.includes(id)?f.filter(x=>x!==id):[...f,id];try{localStorage.setItem("rozsh-favs",JSON.stringify(f))}catch(e){}return f.includes(id)}
+const favHtml=id=>`<span class="fav-star${isFav(id)?" on":""}" data-fav="${id}" role="button" tabindex="0" aria-label="${t("المفضلة","Favorite")}" title="${t("المفضلة","Favorite")}">${isFav(id)?"★":"☆"}</span>`;
+document.addEventListener("click",e=>{
+  const st=e.target.closest&&e.target.closest("[data-fav]");if(!st)return;
+  e.preventDefault();e.stopPropagation();
+  const on=toggleFav(st.dataset.fav);
+  $$(`[data-fav="${st.dataset.fav}"]`).forEach(x=>{x.classList.toggle("on",on);x.textContent=on?"★":"☆"});
+  if(activeFilter==="favs")applyFilter(true);
+});
+/* Dialect/synonym search: "شيل الخلفية" finds background removal. */
+const SYNONYMS={"شيل":"خلفية","ازل":"خلفية","إزالة":"خلفية","صغر":"ضغط","تصغير":"ضغط","كبر":"تحسين تكبير","ترجم":"ترجمة","ترجمه":"ترجمة","فرغ":"تفريغ صوت","صوت":"تفريغ","لخص":"تلخيص","ملخص":"تلخيص","فاتورة":"فواتير","سيرة":"سيرة ذاتية","cv":"سيرة","باركود":"qr باركود","كلمة سر":"كلمة سر password","باسورد":"كلمة سر","واتس":"واتساب","توقيعي":"توقيع","هجري":"هجري تاريخ","ضريبة":"ضريبة vat","لعبة":"لعبة game","العاب":"لعبة","ألعاب":"لعبة"};
+function expandQuery(q){let out=q;for(const k in SYNONYMS){if(q.includes(k))out+=" "+SYNONYMS[k]}return out}
+function queryMatch(hay,q){if(!q)return true;const terms=expandQuery(q).split(/\s+/).filter(Boolean);return hay.includes(q)||terms.some(w=>w.length>2&&hay.includes(w))}
 const AI_PAGE_SIZE=12;
 let aiPage=1;
 function renderAiCards(){
@@ -146,14 +190,14 @@ function renderAiCards(){
   const aiMatched=AI_TOOLS.filter(x=>{
     if(!aiQ)return true;
     const base=TOOLS.find(y=>y.id===x.id)||{};
-    return (x.ar+" "+x.en+" "+x.dar+" "+x.den+" "+(base.kw||"")).toLowerCase().includes(aiQ);
+    return queryMatch((x.ar+" "+x.en+" "+x.dar+" "+x.den+" "+(base.kw||"")).toLowerCase(),aiQ);
   });
   const totalPages=Math.max(1,Math.ceil(aiMatched.length/AI_PAGE_SIZE));
   aiPage=Math.min(Math.max(1,aiPage),totalPages);
   const start=(aiPage-1)*AI_PAGE_SIZE;
   grid.innerHTML=aiMatched.length?aiMatched.slice(start,start+AI_PAGE_SIZE).map(x=>`
    <a class="ai-card" href="${lang==="ar"?"/tools/":"/en/tools/"}${ROZSH_SLUGS[x.id]}/" style="text-decoration:none;display:block;color:inherit"><span class="tool-ic" style="--c1:${x.c1};--c2:${x.c2};background:linear-gradient(135deg,${x.c1},${x.c2})">${ICONS.ai}</span>
-   <h3>${lang==="ar"?x.ar:x.en}</h3><p>${lang==="ar"?x.dar:x.den}</p>
+   ${favHtml(x.id)}<h3>${lang==="ar"?x.ar:x.en}</h3><p>${lang==="ar"?x.dar:x.den}</p>${badgeHtml(x.id)}
    <span class="tag">${t("يعمل الآن \u2713","Works now \u2713")}</span></a>`).join("")
     :`<p class="empty-msg" style="display:block">${t("لا توجد أداة ذكاء مطابقة لبحثك. جرّب كلمة أخرى.","No AI tool matches your search. Try another word.")}</p>`;
   let nav=$("#aiPagination");
@@ -179,7 +223,7 @@ function renderCards(){
   $("#toolGrid").innerHTML=ORDERED_TOOLS.map(x=>`
    <a class="tool-card" href="${lang==="ar"?"/tools/":"/en/tools/"}${ROZSH_SLUGS[x.id]}/" data-tool="${x.id}" data-cat="${x.cat}" data-kw="${(x.ar+" "+x.en+" "+x.kw).toLowerCase()}" style="--c1:${x.c1};--c2:${x.c2};text-decoration:none;display:block">
      <span class="tool-ic">${ICONS[x.icon]}</span>
-     <h3>${lang==="ar"?x.ar:x.en}</h3><p>${lang==="ar"?x.dar:x.den}</p>
+     ${favHtml(x.id)}<h3>${lang==="ar"?x.ar:x.en}</h3><p>${lang==="ar"?x.dar:x.den}</p>${badgeHtml(x.id)}
      <span class="tag">${t("يعمل الآن ✓","Works now ✓")}</span>
    </a>`).join("");
   renderAiCards();
@@ -207,7 +251,11 @@ function paginationNav(){
 function applyFilter(resetPage){
   if(resetPage)currentPage=1;
   const q=$("#searchInput").value.trim().toLowerCase();
-  const matched=$$(".tool-card").filter(c=>(activeFilter==="popular"||activeFilter==="all"||c.dataset.cat===activeFilter)&&(!q||c.dataset.kw.includes(q)));
+  const matched=$$(".tool-card").filter(c=>{
+    const catOk=activeFilter==="favs"?isFav(c.dataset.tool)
+      :activeFilter==="popular"?(c.dataset.cat!=="games"||!!q)
+      :activeFilter==="all"||c.dataset.cat===activeFilter;
+    return catOk&&queryMatch(c.dataset.kw,q)});
   const totalPages=Math.max(1,Math.ceil(matched.length/PAGE_SIZE));
   currentPage=Math.min(Math.max(1,currentPage),totalPages);
   const start=(currentPage-1)*PAGE_SIZE;
@@ -227,6 +275,7 @@ function applyFilter(resetPage){
   }
 }
 $("#searchInput").addEventListener("input",()=>applyFilter(true));
+(function(){const f=$("#filters");if(f&&!f.querySelector('[data-filter="favs"]')){const b=document.createElement("button");b.type="button";b.className="chip";b.dataset.filter="favs";b.setAttribute("aria-pressed","false");b.textContent="★ "+t("المفضلة","Favorites");f.appendChild(b)}})();
 $("#filters").addEventListener("click",e=>{
   const b=e.target.closest("[data-filter]");if(!b)return;
   activeFilter=b.dataset.filter;
@@ -235,6 +284,46 @@ $("#filters").addEventListener("click",e=>{
   const grid=$("#toolGrid");
   if(grid){grid.style.scrollMarginTop="90px";const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;grid.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});}
 });
+
+/* "Choose this if…" for look-alike tools, instead of deleting indexed pages. */
+const SIMILAR={
+ bgremove:["لخلفية موحدة اللون اختر هذه؛ للأشخاص والمنتجات والخلفيات المعقدة جرّب إزالة الخلفية بالذكاء.","For a plain solid background choose this; for people, products and complex scenes try AI background removal.","aibg"],
+ aibg:["للأشخاص والمنتجات والخلفيات المعقدة؛ لخلفية موحدة بسيطة الأداة العادية أسرع وأدق.","For people, products and complex scenes; for a simple solid background the plain tool is faster and sharper.","bgremove"],
+ summarize:["تلخيص عربي وإنجليزي استخراجي سريع دون تحميل؛ للتلخيص التوليدي الإنجليزي جرّب النسخة بالذكاء.","Fast extractive Arabic/English summary with no download; for generative English summary try the AI version.","aisummarize"],
+ aisummarize:["تلخيص توليدي إنجليزي فقط؛ للعربي أو دون تحميل جرّب التلخيص العادي.","Generative English only; for Arabic or no download try the plain summarizer.","summarize"],
+ classify:["تصنيفات جاهزة من ألف صنف؛ بتصنيفات تختارها أنت جرّب CLIP.","Ready labels from a thousand classes; for your own labels try CLIP classify.","clipclass"],
+ clipclass:["تصنيفات تختارها أنت؛ للتصنيف الجاهز السريع جرّب تصنيف الصورة.","Your own labels; for fast ready-made labels try image classification.","classify"],
+ ocr:["نص مطبوع عربي وإنجليزي؛ لخط اليد الإنجليزي جرّب قارئ خط اليد.","Printed Arabic/English text; for English handwriting try the handwriting reader.","handwrite"],
+ handwrite:["خط يد إنجليزي فقط؛ للنص المطبوع والعربي جرّب OCR.","English handwriting only; for printed and Arabic text try OCR.","ocr"]};
+function injectSimilar(id){
+  const old=$("#similarHint");if(old)old.remove();
+  const s=SIMILAR[id];if(!s)return;
+  const d=document.createElement("p");d.id="similarHint";d.className="similar-hint";
+  d.innerHTML=`💡 ${lang==="ar"?s[0]:s[1]} <a href="${lang==="ar"?"/tools/":"/en/tools/"}${ROZSH_SLUGS[s[2]]}/">${t("افتح البديل ←","Open the alternative →")}</a>`;
+  $("#wsDesc").after(d);
+}
+/* "Try with an example": feeds a generated sample image to the panel's file input. */
+function injectExample(id){
+  const panel=$("#panel-"+id);if(!panel||panel.querySelector(".example-btn"))return;
+  const input=panel.querySelector('input[type="file"][accept*="image"]');if(!input)return;
+  const b=document.createElement("button");b.type="button";b.className="btn small example-btn";
+  b.textContent=t("جرّب بمثال جاهز","Try with a sample");
+  b.addEventListener("click",()=>{
+    const c=document.createElement("canvas");c.width=640;c.height=420;const x=c.getContext("2d");
+    const g=x.createLinearGradient(0,0,640,420);g.addColorStop(0,"#38bdf8");g.addColorStop(1,"#fde68a");
+    x.fillStyle=g;x.fillRect(0,0,640,420);
+    x.fillStyle="#f59e0b";x.beginPath();x.arc(520,90,48,0,7);x.fill();
+    x.fillStyle="#16a34a";x.beginPath();x.moveTo(0,420);x.lineTo(220,220);x.lineTo(430,420);x.fill();
+    x.fillStyle="#15803d";x.beginPath();x.moveTo(260,420);x.lineTo(470,250);x.lineTo(640,420);x.fill();
+    x.fillStyle="#fff";x.font="bold 44px sans-serif";x.textAlign="center";x.fillText("ROZSH",320,120);
+    c.toBlob(blob=>{
+      const f=new File([blob],"rozsh-sample.png",{type:"image/png"});
+      try{const dt=new DataTransfer();dt.items.add(f);input.files=dt.files}catch(e){}
+      input.dispatchEvent(new Event("change",{bubbles:true}));
+    },"image/png");
+  });
+  input.closest(".field,div")?.appendChild(b);
+}
 function openTool(id){
   const tool=TOOLS.find(x=>x.id===id);if(!tool)return;
   if(window.ROZSH_TOOL===id&&!window.__rozshUseCounted){window.__rozshUseCounted=true;recordToolUse(id)}
@@ -242,6 +331,7 @@ function openTool(id){
   $("#wsDesc").textContent=lang==="ar"?tool.dar:tool.den;
   $$(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+id));
   $("#workspace").classList.add("open");
+  injectSimilar(id);injectExample(id);
   if(!window.ROZSH_TOOL)$("#workspace").scrollIntoView({behavior:"smooth",block:"start"});
   if(id==="signature")initSignature();
 }
@@ -694,11 +784,11 @@ $("#wcCopy").addEventListener("click",()=>{
   if($("#wcText").value)copyText($("#wcText").value,$("#wcMsg"));
 });
 /* ---------- contact ---------- */
-$("#contactCopy").addEventListener("click",()=>{
+(function(){const cc=$("#contactCopy");if(!cc)return;cc.addEventListener("click",()=>{
   const v=$("#contactText").value.trim();
   if(!v){showMsg($("#contactMsg"),t("اكتب رسالتك أولًا.","Write your message first."),false);return}
-  copyText(v,$("#contactMsg"));
-});
+  location.href="mailto:info@rozsh.com?subject="+encodeURIComponent("ROZSH")+"&body="+encodeURIComponent(v);
+})})();
 /* ---------- language / theme / mode ---------- */
 function applyLang(){
   document.documentElement.lang=lang;
