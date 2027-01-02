@@ -93,23 +93,47 @@ $("#trSwap").addEventListener("click",()=>{
   const a=$("#trIn").value;$("#trIn").value=$("#trOut").value;$("#trOut").value=a;
 });
 const nativeTranslators={};
-async function translateNative(text,dir){
-  if(!("Translator" in self)||!self.Translator||typeof self.Translator.availability!=="function"||typeof self.Translator.create!=="function")throw new Error("unsupported");
-  const options=dir==="ar-en"?{sourceLanguage:"ar",targetLanguage:"en"}:{sourceLanguage:"en",targetLanguage:"ar"};
-  const availability=await self.Translator.availability(options);
-  if(availability==="unavailable")throw new Error("unavailable");
+const nativeAvailability={};
+function nativeOptions(dir){return dir==="ar-en"?{sourceLanguage:"ar",targetLanguage:"en"}:{sourceLanguage:"en",targetLanguage:"ar"}}
+function probeNative(dir){
+  if(!("Translator" in self)||!self.Translator||typeof self.Translator.availability!=="function")return;
+  self.Translator.availability(nativeOptions(dir)).then(a=>{nativeAvailability[dir]=a}).catch(()=>{});
+}
+/* Probe without a gesture so the click handler can call create()
+   synchronously: Chrome only accepts a language-pack download while
+   transient user activation from the click is still alive, and an
+   awaited availability() check before create() can waste it. */
+probeNative("ar-en");probeNative("en-ar");
+$("#trDir").addEventListener("change",e=>probeNative(e.target.value));
+function startNative(dir){
+  if(!("Translator" in self)||!self.Translator||typeof self.Translator.create!=="function"){
+    const e=new Error("Translator API is not available in this browser");e.name="UnsupportedError";throw e;
+  }
+  if(nativeAvailability[dir]==="unavailable"){
+    const e=new Error("Language pair unavailable on this device");e.name="NotSupportedError";throw e;
+  }
   if(!nativeTranslators[dir]){
-    setP("trProgress",availability==="available"?100:0,t(availability==="available"?"جارٍ الترجمة بمترجم Chrome المدمج…":"جارٍ تنزيل حزمة لغة Chrome أول مرة…",availability==="available"?"Translating with Chrome's built-in translator…":"Downloading Chrome language pack (first use)…"));
-    nativeTranslators[dir]=await self.Translator.create({...options,monitor(m){
+    const ready=nativeAvailability[dir]==="available";
+    setP("trProgress",ready?100:0,t(ready?"جارٍ الترجمة بمترجم Chrome المدمج…":"جارٍ تنزيل حزمة لغة Chrome أول مرة…",ready?"Translating with Chrome's built-in translator…":"Downloading Chrome language pack (first use)…"));
+    /* Called synchronously inside the click handler on purpose. */
+    const creating=self.Translator.create({...nativeOptions(dir),monitor(m){
       m.addEventListener("downloadprogress",e=>{
         const pct=Math.round((Number(e.loaded)||0)*100);
         setP("trProgress",pct,t("جارٍ تنزيل حزمة لغة Chrome أول مرة… ","Downloading Chrome language pack (first use)… ")+pct+"%");
       });
     }});
+    nativeTranslators[dir]=Promise.resolve(creating).then(tr=>{nativeAvailability[dir]="available";return tr})
+      .catch(e=>{delete nativeTranslators[dir];throw e});
   }
+  return nativeTranslators[dir];
+}
+async function translateNative(text,dir,started){
+  const translator=await started;
   setP("trProgress",100,t("جارٍ الترجمة بمترجم Chrome المدمج…","Translating with Chrome's built-in translator…"));
-  const out=await nativeTranslators[dir].translate(text);
-  if(!out||!String(out).trim())throw new Error("empty");
+  let out;
+  try{out=await translator.translate(text)}
+  catch(e){delete nativeTranslators[dir];throw e}
+  if(!out||!String(out).trim()){delete nativeTranslators[dir];const e=new Error("Empty translation");e.name="EmptyResultError";throw e}
   return String(out);
 }
 async function translateOpus(text,dir){
@@ -130,16 +154,22 @@ async function translateOpus(text,dir){
 $("#trBtn").addEventListener("click",async()=>{
   const text=$("#trIn").value.trim(),msg=$("#trMsg");
   if(!text)return fail("trMsg","اكتب نصًا أولًا.","Write some text first.");
-  const btn=$("#trBtn"),dir=$("#trDir").value;btn.disabled=true;
+  const btn=$("#trBtn"),dir=$("#trDir").value;
+  /* Start Translator.create() synchronously in this click, before any
+     await, so the download keeps the click's user activation. */
+  let started;try{started=startNative(dir)}catch(e){started=Promise.reject(e)}
+  btn.disabled=true;
   try{
     let out,path;
     try{
-      out=await translateNative(text,dir);
+      out=await translateNative(text,dir,started);
       path=t("تمت الترجمة بمترجم Chrome المدمج ✓ راجعها قبل الاعتماد عليها.","Translated with Chrome's built-in translator ✓ Review before relying on it.");
     }catch(nativeError){
-      setP("trProgress",0,t("مترجم Chrome غير متاح أو فشل؛ جارٍ استخدام OPUS-MT البديل…","Chrome translator unavailable or failed; using the OPUS-MT fallback…"));
+      const reason=(nativeError&&nativeError.name)||"Error";
+      if(window.console&&console.warn)console.warn("ROZSH Translator API failed:",nativeError);
+      setP("trProgress",0,t("مترجم Chrome غير متاح أو فشل ("+reason+")؛ جارٍ استخدام OPUS-MT البديل…","Chrome translator unavailable or failed ("+reason+"); using the OPUS-MT fallback…"));
       out=await translateOpus(text,dir);
-      path=t("تمت الترجمة بنموذج OPUS-MT البديل ✓ راجعها قبل الاعتماد عليها.","Translated with the OPUS-MT fallback ✓ Review before relying on it.");
+      path=t("تمت الترجمة بنموذج OPUS-MT البديل ✓ مترجم Chrome لم يعمل على هذا الجهاز ("+reason+")؛ اضغط «ترجم» مرة أخرى في زيارة لاحقة لإعادة محاولته. راجع الترجمة قبل الاعتماد عليها.","Translated with the OPUS-MT fallback ✓ Chrome's translator did not work on this device ("+reason+"); press Translate again on a later visit to retry it. Review the translation before relying on it.");
     }
     $("#trOut").value=out;
     showMsg(msg,path,true);
