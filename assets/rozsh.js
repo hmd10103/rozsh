@@ -2,7 +2,7 @@
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let lang=window.ROZSH_LANG||localStorage.getItem("rozsh-lang")||"ar";
-const ROZSH_SLUGS={compress:"image-compress",convert:"image-convert",resize:"image-resize",crop:"image-crop",pdfmerge:"pdf-merge",pdfsplit:"pdf-split",imgpdf:"images-to-pdf",qr:"qr-generator",password:"password-generator",whatsapp:"whatsapp-link",signature:"e-signature",wordcount:"word-counter",invoice:"invoice-generator",cv:"cv-builder",memory:"memory-game",game2048:"2048-game",snake:"snake-game",tictactoe:"tic-tac-toe",sudoku:"sudoku",reaction:"reaction-test",ocr:"ocr",summarize:"text-summarizer",speech:"speech-to-text",bgremove:"background-remover",unit:"unit-converter",age:"age-calculator",color:"color-converter",json:"json-formatter",base64:"base64-converter",uuid:"uuid-generator",pdfcompress:"pdf-compress",aibg:"ai-background-remover",enhance:"image-enhancer",product:"product-description",aitranslate:"ai-translate",detect:"object-detection",whisper:"audio-transcribe",breakout:"breakout-game",space:"space-battle",gems:"gem-match"};
+const ROZSH_SLUGS={compress:"image-compress",convert:"image-convert",resize:"image-resize",crop:"image-crop",pdfmerge:"pdf-merge",pdfsplit:"pdf-split",imgpdf:"images-to-pdf",qr:"qr-generator",password:"password-generator",whatsapp:"whatsapp-link",signature:"e-signature",wordcount:"word-counter",invoice:"invoice-generator",cv:"cv-builder",memory:"memory-game",game2048:"2048-game",snake:"snake-game",tictactoe:"tic-tac-toe",sudoku:"sudoku",reaction:"reaction-test",ocr:"ocr",summarize:"text-summarizer",speech:"speech-to-text",bgremove:"background-remover",unit:"unit-converter",age:"age-calculator",color:"color-converter",json:"json-formatter",base64:"base64-converter",uuid:"uuid-generator",pdfcompress:"pdf-compress",aibg:"ai-background-remover",enhance:"image-enhancer",product:"product-description",aitranslate:"ai-translate",detect:"object-detection",whisper:"audio-transcribe",breakout:"breakout-game",space:"space-battle",gems:"gem-match",depth:"depth-map",segment:"image-segmentation",classify:"image-classify",similarity:"text-similarity",sentiment:"sentiment-analysis",textqa:"text-qa",racing:"racing-game",platform:"platform-game",tower:"tower-defense",fruit:"fruit-slice",bubble:"bubble-shooter",tank:"tank-battle"};
 const t=(ar,en)=>lang==="ar"?ar:en;
 const ICONS={
  compress:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5"/></svg>',
@@ -67,9 +67,27 @@ const TOOLS=[
  {id:"breakout",cat:"games",icon:"game",c1:"#ef4444",c2:"#f59e0b",ar:"كسر الطوب",en:"Breakout game",dar:"لعبة أركيد بمستويات وقوى خاصة وجسيمات وصوت وتحكم لمس.",den:"Arcade game with levels, power-ups, particles, sound and touch control.",kw:"كسر الطوب breakout لعبة اركيد"},
  {id:"space",cat:"games",icon:"game",c1:"#2563eb",c2:"#9333ea",ar:"معركة الفضاء",en:"Space battle game",dar:"قُد سفينتك ضد موجات الأعداء والزعماء بقوى خاصة وصوت.",den:"Pilot your ship against enemy waves and bosses with power-ups and sound.",kw:"فضاء سفينة معركة space shooter لعبة"},
  {id:"gems",cat:"games",icon:"game",c1:"#ec4899",c2:"#06b6d4",ar:"مطابقة الجواهر",en:"Gem match game",dar:"طابِق الجواهر وسلاسل الكومبو وحقق أهداف المستويات.",den:"Match gems, chain combos and reach level targets.",kw:"جواهر مطابقة match gems لعبة"},
- {id:"uuid",cat:"daily",icon:"key",c1:"#6d28d9",c2:"#db2777",ar:"مولد UUID",en:"UUID generator",dar:"معرّفات UUID v4 عشوائية آمنة.",den:"Secure random UUID v4 identifiers.",kw:"uuid معرّف"}
+ {id:"uuid",cat:"daily",icon:"key",c1:"#6d28d9",c2:"#db2777",ar:"مولد UUID",en:"UUID generator",dar:"معرّفات UUID v4 عشوائية آمنة.",den:"Secure random UUID v4 identifiers.",kw:"uuid معرّف"},
+ {id:"depth",cat:"ai",icon:"ai",c1:"#0ea5a4",c2:"#2563eb",ar:"خريطة عمق الصورة",en:"Image depth map",dar:"حوّل صورتك إلى خريطة عمق ملونة بنموذج ذكاء داخل متصفحك.",den:"Turn your photo into a colour depth map with an in-browser AI model.",kw:"عمق صورة ثلاثي depth map 3d"},
+ {id:"segment",cat:"ai",icon:"ai",c1:"#ec4899",c2:"#8b5cf6",ar:"تقسيم الصورة وتلوين عناصرها",en:"Image segmentation",dar:"يلوّن السماء والأرض والأشخاص والأشياء كلًا بلون داخل متصفحك.",den:"Colours sky, ground, people and objects each in its own colour, in your browser.",kw:"تقسيم صورة عناصر segmentation segment"},
+ {id:"classify",cat:"ai",icon:"ai",c1:"#f59e0b",c2:"#ef4444",ar:"تصنيف الصورة",en:"Image classification",dar:"يتعرف على محتوى صورتك من ألف صنف ويعرض أقرب النتائج.",den:"Recognises your image content among a thousand classes with top matches.",kw:"تصنيف صورة تعرف classify recognition"},
+ {id:"similarity",cat:"ai",icon:"ai",c1:"#2563eb",c2:"#06b6d4",ar:"تشابه نصين بالمعنى",en:"Text similarity by meaning",dar:"قارن نصين عربيًا أو إنجليزيًا واحسب تشابه معناهما بالذكاء.",den:"Compare two Arabic or English texts and score how close their meanings are.",kw:"تشابه نصوص معنى similarity semantic"},
+ {id:"sentiment",cat:"ai",icon:"ai",c1:"#22c55e",c2:"#0ea5a4",ar:"تحليل مشاعر نص إنجليزي",en:"English sentiment analysis",dar:"إيجابي أم سلبي؟ حلّل مشاعر نص إنجليزي بنموذج داخل متصفحك.",den:"Positive or negative? Analyse English text sentiment with an in-browser model.",kw:"مشاعر ايجابي سلبي sentiment positive negative"},
+ {id:"textqa",cat:"ai",icon:"ai",c1:"#7c3aed",c2:"#2563eb",ar:"اسأل النص الإنجليزي",en:"Ask the English text",dar:"الصق نصًا إنجليزيًا واسأله، فيستخرج الجواب منه بالذكاء.",den:"Paste English text and ask it; AI extracts the answer from it.",kw:"سؤال جواب نص question answering qa"},
+ {id:"racing",cat:"games",icon:"game",c1:"#ef4444",c2:"#f97316",ar:"سباق السيارات",en:"Car racing game",dar:"سباق طريق سريع بالنايترو والعملات وتجاوز سيارات المرور.",den:"Fast road racing with nitro, coins and overtaking traffic.",kw:"سباق سيارات racing car لعبة"},
+ {id:"platform",cat:"games",icon:"game",c1:"#22c55e",c2:"#06b6d4",ar:"مغامرة المنصات",en:"Platform adventure",dar:"اجرِ واقفز واجمع العملات وتجاوز الأعداء حتى علم النهاية.",den:"Run, jump, collect coins and pass enemies to the finish flag.",kw:"منصات قفز مغامرة platform jump لعبة"},
+ {id:"tower",cat:"games",icon:"game",c1:"#8b5cf6",c2:"#ec4899",ar:"دفاع البرج",en:"Tower defense",dar:"ابنِ أبراجك واصدّ موجات الأعداء قبل وصولهم لقاعدتك.",den:"Build towers and stop enemy waves before they reach your base.",kw:"دفاع برج tower defense لعبة"},
+ {id:"fruit",cat:"games",icon:"game",c1:"#f59e0b",c2:"#22c55e",ar:"تقطيع الفاكهة",en:"Fruit slice game",dar:"قطّع الفاكهة بالسحب واصنع الكومبو وتجنّب القنابل.",den:"Slice fruit by swiping, chain combos and avoid the bombs.",kw:"فاكهة تقطيع fruit slice لعبة"},
+ {id:"bubble",cat:"games",icon:"game",c1:"#06b6d4",c2:"#8b5cf6",ar:"الفقاعات الملونة",en:"Bubble shooter",dar:"صوّب وأطلق الفقاعات وطابِق ثلاثًا من اللون نفسه لتفجيرها.",den:"Aim and shoot bubbles; match three of a colour to pop them.",kw:"فقاعات bubble shooter لعبة"},
+ {id:"tank",cat:"games",icon:"game",c1:"#475569",c2:"#f59e0b",ar:"معركة الدبابات",en:"Tank battle",dar:"قُد دبابتك في الساحة ودمّر موجات الدبابات المعادية.",den:"Drive your tank in the arena and destroy enemy tank waves.",kw:"دبابات معركة tank battle لعبة"}
 ];
 const AI_TOOLS=[
+ {id:"depth",ar:"خريطة عمق الصورة",en:"Image depth map",dar:"حوّل صورتك إلى خريطة عمق ملونة بنموذج ذكاء داخل متصفحك.",den:"Turn your photo into a colour depth map with an in-browser AI model.",c1:"#0ea5a4",c2:"#2563eb"},
+ {id:"segment",ar:"تقسيم الصورة وتلوين عناصرها",en:"Image segmentation",dar:"يلوّن السماء والأرض والأشخاص والأشياء كلًا بلون داخل متصفحك.",den:"Colours sky, ground, people and objects each in its own colour, in your browser.",c1:"#ec4899",c2:"#8b5cf6"},
+ {id:"classify",ar:"تصنيف الصورة",en:"Image classification",dar:"يتعرف على محتوى صورتك من ألف صنف ويعرض أقرب النتائج.",den:"Recognises your image content among a thousand classes with top matches.",c1:"#f59e0b",c2:"#ef4444"},
+ {id:"similarity",ar:"تشابه نصين بالمعنى",en:"Text similarity by meaning",dar:"قارن نصين عربيًا أو إنجليزيًا واحسب تشابه معناهما بالذكاء.",den:"Compare two Arabic or English texts and score how close their meanings are.",c1:"#2563eb",c2:"#06b6d4"},
+ {id:"sentiment",ar:"تحليل مشاعر نص إنجليزي",en:"English sentiment analysis",dar:"إيجابي أم سلبي؟ حلّل مشاعر نص إنجليزي بنموذج داخل متصفحك.",den:"Positive or negative? Analyse English text sentiment with an in-browser model.",c1:"#22c55e",c2:"#0ea5a4"},
+ {id:"textqa",ar:"اسأل النص الإنجليزي",en:"Ask the English text",dar:"الصق نصًا إنجليزيًا واسأله، فيستخرج الجواب منه بالذكاء.",den:"Paste English text and ask it; AI extracts the answer from it.",c1:"#7c3aed",c2:"#2563eb"},
  {id:"aitranslate",ar:"ترجمة ذكية عربي ⇄ إنجليزي",en:"AI Arabic ⇄ English translator",dar:"ترجمة فورية بنموذج مفتوح داخل متصفحك.",den:"Instant translation with an open in-browser model.",c1:"#2563eb",c2:"#06b6d4"},
  {id:"detect",ar:"التعرف على الأشياء في الصورة",en:"Object detection in images",dar:"مربعات حول الأشخاص والأشياء داخل متصفحك.",den:"Boxes around people and objects in your browser.",c1:"#f59e0b",c2:"#ef4444"},
  {id:"whisper",ar:"تفريغ ملف صوتي إلى نص",en:"Transcribe audio file to text",dar:"تسجيلك العربي أو الإنجليزي يصبح نصًا داخل متصفحك.",den:"Your Arabic or English recording becomes text in your browser.",c1:"#7c3aed",c2:"#ec4899"},
@@ -78,12 +96,50 @@ const AI_TOOLS=[
  {id:"product",ar:"مولد وصف منتج",en:"Product description generator",dar:"ثلاث نسخ وصف من نقاط منتجك، دون اختراع مواصفات.",den:"Three description versions from your points, inventing no specs.",c1:"#ec4899",c2:"#f43f5e"}
 ];
 /* Newest tools first: put each newly added tool id at the front of this list. */
-const TOOL_ORDER=["gems","space","breakout","whisper","detect","aitranslate","product","enhance","aibg","uuid","base64","json","color","age","unit","bgremove","speech","summarize","ocr","reaction","sudoku","tictactoe","snake","game2048","memory","cv","invoice","pdfcompress","wordcount","signature","whatsapp","password","qr","imgpdf","pdfsplit","pdfmerge","crop","resize","convert","compress"];
+const TOOL_ORDER=["tank","bubble","fruit","tower","platform","racing","textqa","sentiment","similarity","classify","segment","depth","gems","space","breakout","whisper","detect","aitranslate","product","enhance","aibg","uuid","base64","json","color","age","unit","bgremove","speech","summarize","ocr","reaction","sudoku","tictactoe","snake","game2048","memory","cv","invoice","pdfcompress","wordcount","signature","whatsapp","password","qr","imgpdf","pdfsplit","pdfmerge","crop","resize","convert","compress"];
 const ORDERED_TOOLS=[...TOOL_ORDER.map(id=>TOOLS.find(x=>x.id===id)).filter(Boolean),...TOOLS.filter(x=>!TOOL_ORDER.includes(x.id))];
 const PAGE_SIZE=12;
 let currentPage=1;
 const fmtNum=n=>lang==="ar"?String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]):String(n);
 const toolCountLabel=n=>lang==="ar"?(n===1?"أداة واحدة":n===2?"أداتان":fmtNum(n)+(n>=3&&n<=10?" أدوات":" أداة")):n+(n===1?" tool":" tools");
+
+const AI_PAGE_SIZE=6;
+let aiPage=1;
+function renderAiCards(){
+  const grid=$("#aiGrid");if(!grid)return;
+  const aiQ=(($("#aiSearchInput")||{}).value||"").trim().toLowerCase();
+  const aiMatched=AI_TOOLS.filter(x=>{
+    if(!aiQ)return true;
+    const base=TOOLS.find(y=>y.id===x.id)||{};
+    return (x.ar+" "+x.en+" "+x.dar+" "+x.den+" "+(base.kw||"")).toLowerCase().includes(aiQ);
+  });
+  const totalPages=Math.max(1,Math.ceil(aiMatched.length/AI_PAGE_SIZE));
+  aiPage=Math.min(Math.max(1,aiPage),totalPages);
+  const start=(aiPage-1)*AI_PAGE_SIZE;
+  grid.innerHTML=aiMatched.length?aiMatched.slice(start,start+AI_PAGE_SIZE).map(x=>`
+   <a class="ai-card" href="${lang==="ar"?"/tools/":"/en/tools/"}${ROZSH_SLUGS[x.id]}/" style="text-decoration:none;display:block;color:inherit"><span class="tool-ic" style="--c1:${x.c1};--c2:${x.c2};background:linear-gradient(135deg,${x.c1},${x.c2})">${ICONS.ai}</span>
+   <h3>${lang==="ar"?x.ar:x.en}</h3><p>${lang==="ar"?x.dar:x.den}</p>
+   <span class="tag">${t("يعمل الآن \u2713","Works now \u2713")}</span></a>`).join("")
+    :`<p class="empty-msg" style="display:block">${t("لا توجد أداة ذكاء مطابقة لبحثك. جرّب كلمة أخرى.","No AI tool matches your search. Try another word.")}</p>`;
+  let nav=$("#aiPagination");
+  if(!nav){
+    nav=document.createElement("nav");nav.id="aiPagination";nav.className="pagination";
+    grid.after(nav);
+    nav.addEventListener("click",e=>{
+      const b=e.target.closest("[data-ai-page]");if(!b||b.disabled)return;
+      aiPage=Number(b.dataset.aiPage);renderAiCards();
+      const sec=$("#ai");if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  }
+  nav.setAttribute("aria-label",t("صفحات أدوات الذكاء","AI tool pages"));
+  const status=`<span class="page-status" role="status" aria-live="polite">${lang==="ar"?`الصفحة ${fmtNum(aiPage)} من ${fmtNum(totalPages)} — ${fmtNum(aiMatched.length)} أداة ذكاء`:`Page ${aiPage} of ${totalPages} — ${aiMatched.length} AI tools`}</span>`;
+  if(totalPages<=1){nav.innerHTML=status;return}
+  const nums=Array.from({length:totalPages},(_,i)=>i+1).map(pg=>
+    `<button type="button" class="page-btn${pg===aiPage?" active":""}" data-ai-page="${pg}"${pg===aiPage?' aria-current="page"':""} aria-label="${t("صفحة","Page")} ${fmtNum(pg)}">${fmtNum(pg)}</button>`).join("");
+  nav.innerHTML=`<button type="button" class="page-btn page-nav" data-ai-page="${aiPage-1}"${aiPage===1?" disabled":""} aria-label="${t("الصفحة السابقة","Previous page")}">${t("السابق","Previous")}</button>${nums}<button type="button" class="page-btn page-nav" data-ai-page="${aiPage+1}"${aiPage===totalPages?" disabled":""} aria-label="${t("الصفحة التالية","Next page")}">${t("التالي","Next")}</button>${status}`;
+}
+const aiSearchEl=$("#aiSearchInput");
+if(aiSearchEl)aiSearchEl.addEventListener("input",()=>{aiPage=1;renderAiCards()});
 function renderCards(){
   $("#toolGrid").innerHTML=ORDERED_TOOLS.map(x=>`
    <a class="tool-card" href="${lang==="ar"?"/tools/":"/en/tools/"}${ROZSH_SLUGS[x.id]}/" data-tool="${x.id}" data-cat="${x.cat}" data-kw="${(x.ar+" "+x.en+" "+x.kw).toLowerCase()}" style="--c1:${x.c1};--c2:${x.c2};text-decoration:none;display:block">
@@ -91,10 +147,7 @@ function renderCards(){
      <h3>${lang==="ar"?x.ar:x.en}</h3><p>${lang==="ar"?x.dar:x.den}</p>
      <span class="tag">${t("يعمل الآن ✓","Works now ✓")}</span>
    </a>`).join("");
-  $("#aiGrid").innerHTML=AI_TOOLS.map(x=>`
-   <a class="ai-card" href="${lang==="ar"?"/tools/":"/en/tools/"}${ROZSH_SLUGS[x.id]}/" style="text-decoration:none;display:block;color:inherit"><span class="tool-ic" style="--c1:${x.c1};--c2:${x.c2};background:linear-gradient(135deg,${x.c1},${x.c2})">${ICONS.ai}</span>
-   <h3>${lang==="ar"?x.ar:x.en}</h3><p>${lang==="ar"?x.dar:x.den}</p>
-   <span class="tag">${t("يعمل الآن ✓","Works now ✓")}</span></a>`).join("");
+  renderAiCards();
   applyFilter();
 }
 let activeFilter="all";
