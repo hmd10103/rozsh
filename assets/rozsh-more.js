@@ -256,11 +256,11 @@ const speechHTML=`
 
 const bgremoveHTML=`
 <div class="panel" id="panel-bgremove">
- ${note("إزالة خلفية حقيقية داخل متصفحك للخلفيات الموحدة أو البسيطة (لون واحد واضح حول العنصر). إفصاح صادق: هذه ليست نموذج ذكاء؛ للأشخاص والخلفيات المعقدة استخدم أداة «إزالة خلفية بالذكاء». وقد لا تنجح هنا مع الشعر والتفاصيل الدقيقة والخلفيات المزدحمة.",
-        "Real background removal inside your browser for solid or simple backgrounds (one clear colour around the subject). Honest disclosure: this is not an AI model; for people and complex backgrounds use the AI background removal tool. This tool may struggle with hair, fine detail and busy backgrounds.")}
+ ${note("إزالة خلفية حقيقية داخل متصفحك للخلفيات الموحدة أو المتدرجة: تُكتشف الخلفية تلقائيًا من حواف الصورة وتُزال المتصلة بها فقط، فتبقى أجزاء العنصر التي تشبه لون الخلفية، ويخفّ ظل الخلفية بدل بقائه كتلة. إفصاح صادق: هذه ليست نموذج ذكاء؛ للأشخاص والشعر والخلفيات المعقدة استخدم أداة «إزالة خلفية بالذكاء» بالوضع الاحترافي.",
+        "Real background removal inside your browser for solid or gradient backgrounds: the background is detected automatically from the image borders and only the connected part is removed, so subject parts sharing the background colour survive, and background shadow fades instead of staying as a blob. Honest disclosure: this is not an AI model; for people, hair and complex backgrounds use the AI background removal tool in professional mode.")}
  ${drop("bgFile","image/*",false,"اختر صورة بخلفية موحدة اللون","Choose an image with a solid background")}
  <div class="rm-actions">
-  <button class="btn" type="button" id="bgAuto">${L("اكتشاف لون الخلفية من الزوايا","Detect background colour from corners")}</button>
+  <button class="btn" type="button" id="bgAuto">${L("إعادة اكتشاف الخلفية من الحواف","Re-detect background from borders")}</button>
  </div>
  <p style="color:var(--muted)">${L("أو انقر على الخلفية في الصورة الأصلية لاختيار لونها بنفسك.","Or tap the background in the original image to pick its colour yourself.")}</p>
  <div class="rm-swatch-row">
@@ -837,7 +837,7 @@ $("#spcClear").addEventListener("click",()=>{
 });
 
 /* ---------- 7) solid-background removal (in-browser chroma key) ---------- */
-const bg={data:null,w:0,h:0,color:null,scaled:false};
+const bg={data:null,w:0,h:0,color:null,seed:null,scaled:false,auto:true};
 function bgColorLabel(){
   if(!bg.color){
     $("#bgColorText").innerHTML=L("لم يُختر لون الخلفية بعد","No background colour chosen yet");
@@ -846,42 +846,30 @@ function bgColorLabel(){
   const hex="#"+[bg.color.r,bg.color.g,bg.color.b]
     .map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
   $("#bgSwatch").style.background=hex;
-  $("#bgColorText").textContent=t("لون الخلفية المختار","Chosen background colour")+": "+hex.toUpperCase();
+  $("#bgColorText").textContent=(bg.auto
+    ?t("لون الخلفية المكتشف من الحواف","Background colour detected from borders")
+    :t("لون الخلفية المختار","Chosen background colour"))+": "+hex.toUpperCase();
 }
 function bgApply(){
-  if(!bg.data||!bg.color)return;
+  if(!bg.data||!window.ROZSH_BG)return;
   const tol=num($("#bgTolerance").value),feather=num($("#bgFeather").value);
-  const src=bg.data.data;
-  const out=new ImageData(new Uint8ClampedArray(src),bg.w,bg.h);
-  const d=out.data,{r:br,g:bgc,b:bb}=bg.color;
-  let removed=0;
-  for(let i=0;i<d.length;i+=4){
-    const dr=d[i]-br,dg=d[i+1]-bgc,db=d[i+2]-bb;
-    const dist=Math.sqrt(0.299*dr*dr+0.587*dg*dg+0.114*db*db)*1.6;
-    let alpha;
-    if(feather<=0)alpha=dist<=tol?0:255;
-    else alpha=Math.round(255*Math.max(0,Math.min(1,(dist-tol)/feather)));
-    if(alpha<255){
-      removed++;
-      if(alpha>12){ /* un-mix background colour from semi-transparent edges */
-        const a=alpha/255;
-        d[i]=Math.max(0,Math.min(255,(d[i]-(1-a)*br)/a));
-        d[i+1]=Math.max(0,Math.min(255,(d[i+1]-(1-a)*bgc)/a));
-        d[i+2]=Math.max(0,Math.min(255,(d[i+2]-(1-a)*bb)/a));
-      }
-      d[i+3]=alpha;
-    }
-  }
+  const res=window.ROZSH_BG.solidRemove(bg.data.data,bg.w,bg.h,
+    {tol,feather,seed:bg.auto?null:bg.seed});
+  bg.color=res.bgColor;bgColorLabel();
+  const out=new ImageData(new Uint8ClampedArray(bg.data.data),bg.w,bg.h);
+  const clean=window.ROZSH_BG.decontaminate(out.data,bg.w,bg.h,res.alpha);
+  out.data.set(clean);
+  for(let i=0;i<res.alpha.length;i++)out.data[i*4+3]=Math.round(res.alpha[i]*255);
   const canvas=$("#bgOutCanvas");
   canvas.width=bg.w;canvas.height=bg.h;
   canvas.getContext("2d").putImageData(out,0,0);
   $("#bgDownload").disabled=false;
-  const pct=Math.round(removed/(bg.w*bg.h)*100);
   const stat=(v,ar,en)=>`<div class="stat"><b>${v}</b><span>${t(ar,en)}</span></div>`;
   $("#bgStats").innerHTML=
     stat(bg.w+"×"+bg.h,"أبعاد النتيجة","Result size")+
-    stat(pct+"%","نسبة ما صار شفافًا","made transparent")+
+    stat(res.removedPct+"%","نسبة ما صار شفافًا","made transparent")+
     (bg.scaled?stat("3000px","صُغّرت الصورة الكبيرة لهذا الحد كحد أقصى","large image capped at this size"):"");
+  return res;
 }
 let bgTimer=null;
 function bgSchedule(){
@@ -894,7 +882,7 @@ $("#bgFeather").addEventListener("input",bgSchedule);
 function bgSample(cx,cy,radius){
   const d=bg.data.data;let r=0,g=0,b=0,n=0;
   for(let y=Math.max(0,cy-radius);y<=Math.min(bg.h-1,cy+radius);y++)
-    for(let x=Math.max(0,bg.w?cx-radius:0);x<=Math.min(bg.w-1,cx+radius);x++){
+    for(let x=Math.max(0,cx-radius);x<=Math.min(bg.w-1,cx+radius);x++){
       const i=(y*bg.w+x)*4;r+=d[i];g+=d[i+1];b+=d[i+2];n++;
     }
   return n?{r:r/n,g:g/n,b:b/n}:null;
@@ -914,12 +902,14 @@ $("#bgFile").addEventListener("change",async e=>{
     const ctx=src.getContext("2d",{willReadFrequently:true});
     ctx.drawImage(img,0,0,bg.w,bg.h);
     bg.data=ctx.getImageData(0,0,bg.w,bg.h);
-    bg.color=null;bgColorLabel();
-    const out=$("#bgOutCanvas");out.width=bg.w;out.height=bg.h;
-    out.getContext("2d").clearRect(0,0,bg.w,bg.h);
-    $("#bgDownload").disabled=true;$("#bgStats").innerHTML="";
-    showMsg(msg,t("حُمّلت الصورة على جهازك ✓ انقر خلفيتها لاختيار لونها، أو استخدم اكتشاف الزوايا.",
-                  "Image loaded on your device ✓ Tap its background to pick the colour, or use corner detection."),true);
+    bg.auto=true;bg.seed=null;
+    const res=bgApply();
+    if(res&&res.borderMismatch>0.3)
+      showMsg(msg,t("أزلت ما استطعت، لكن حواف صورتك ليست خلفية واحدة فالنتيجة قد تكون ناقصة. جرّب النقر على الخلفية بنفسك، أو أداة الذكاء بالوضع الاحترافي للخلفيات المعقدة.",
+                    "I removed what I could, but your image borders are not one background so the result may be incomplete. Try tapping the background yourself, or the AI tool in professional mode for complex backgrounds."),false);
+    else
+      showMsg(msg,t("اكتُشفت الخلفية من الحواف وأُزيلت ✓ عدّل الحساسية والتنعيم، أو انقر الخلفية لاختيار لونها بنفسك.",
+                    "Background detected from the borders and removed ✓ Adjust sensitivity and feathering, or tap the background to pick its colour yourself."),true);
   }catch(err){
     bg.data=null;
     showMsg(msg,t("تعذّرت قراءة هذه الصورة. جرّب صورة JPG أو PNG.","Could not read this image. Try a JPG or PNG image."),false);
@@ -931,35 +921,23 @@ $("#bgSrcCanvas").addEventListener("click",e=>{
   const rect=e.currentTarget.getBoundingClientRect();
   const x=Math.floor((e.clientX-rect.left)/rect.width*bg.w);
   const y=Math.floor((e.clientY-rect.top)/rect.height*bg.h);
-  bg.color=bgSample(x,y,2);
-  bgColorLabel();bgApply();
+  bg.auto=false;
+  bg.seed={x,y,color:bgSample(x,y,2)};
+  bgApply();
   showMsg(msg,t("اختير لون الخلفية من نقرتك ✓ عدّل الحساسية والتنعيم حتى ترضى عن الحواف.",
                 "Background colour picked from your tap ✓ Adjust sensitivity and feathering until the edges look right."),true);
 });
 $("#bgAuto").addEventListener("click",()=>{
   const msg=$("#bgMsg");
   if(!bg.data){showMsg(msg,t("اختر صورة أولًا.","Choose an image first."),false);return}
-  const r=Math.max(2,Math.round(Math.min(bg.w,bg.h)*0.02));
-  const corners=[
-    bgSample(r,r,r),bgSample(bg.w-1-r,r,r),
-    bgSample(r,bg.h-1-r,r),bgSample(bg.w-1-r,bg.h-1-r,r)
-  ].filter(Boolean);
-  const avg={r:0,g:0,b:0};
-  corners.forEach(c=>{avg.r+=c.r/corners.length;avg.g+=c.g/corners.length;avg.b+=c.b/corners.length});
-  let spread=0;
-  corners.forEach(c=>{
-    spread=Math.max(spread,Math.hypot(c.r-avg.r,c.g-avg.g,c.b-avg.b));
-  });
-  /* pick the corner closest to the average: robust if one corner has subject */
-  bg.color=corners.slice().sort((a,b)=>
-    Math.hypot(a.r-avg.r,a.g-avg.g,a.b-avg.b)-Math.hypot(b.r-avg.r,b.g-avg.g,b.b-avg.b))[0];
-  bgColorLabel();bgApply();
-  if(spread>55)
-    showMsg(msg,t("تنبيه صادق: ألوان الزوايا مختلفة كثيرًا، فالخلفية قد لا تكون موحدة والنتيجة قد تكون ناقصة. جرّب النقر على الخلفية بنفسك أو صورة بخلفية أبسط.",
-                  "Honest warning: the corner colours differ a lot, so the background may not be solid and the result may be imperfect. Try tapping the background yourself or a simpler image."),false);
+  bg.auto=true;bg.seed=null;
+  const res=bgApply();
+  if(res&&res.borderMismatch>0.3)
+    showMsg(msg,t("تنبيه صادق: حواف الصورة ليست خلفية واحدة، فالنتيجة قد تكون ناقصة. جرّب النقر على الخلفية بنفسك أو أداة الذكاء بالوضع الاحترافي.",
+                  "Honest warning: the image borders are not one background, so the result may be incomplete. Try tapping the background yourself or the AI tool in professional mode."),false);
   else
-    showMsg(msg,t("اكتُشف لون الخلفية من الزوايا ✓ عدّل الحساسية والتنعيم حتى ترضى عن الحواف.",
-                  "Background colour detected from the corners ✓ Adjust sensitivity and feathering until the edges look right."),true);
+    showMsg(msg,t("اكتُشفت الخلفية من الحواف ✓ عدّل الحساسية والتنعيم حتى ترضى عن الحواف.",
+                  "Background detected from the borders ✓ Adjust sensitivity and feathering until the edges look right."),true);
 });
 $("#bgDownload").addEventListener("click",async()=>{
   const blob=await canvasBlob($("#bgOutCanvas"),"image/png");

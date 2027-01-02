@@ -1,5 +1,5 @@
 /* ROZSH AI tools — free open models run in the browser.
-   MODNet (Apache-2.0) for people, U2-Netp (Apache-2.0) general salient
+   ORMBG IS-Net (Apache-2.0) professional, MODNet (Apache-2.0) people, U2-Netp (Apache-2.0) general salient
    object, Swin2SR lightweight (Apache-2.0) x2. Models/libraries download
    once from jsDelivr/Hugging Face on first use; images never upload.
    Product copy is honest local templates, not a language model. */
@@ -20,13 +20,14 @@ function stat(v,ar,en){return `<div class="stat"><b>${esc(v)}</b><span>${t(ar,en
 
 const aibgHTML=`
 <div class="panel" id="panel-aibg">
- ${note("نموذجان مجانيان مفتوحان يعملان داخل متصفحك وصورتك لا تُرفع. أول مرة فقط يُحمَّل النموذج من Hugging Face والمكتبة من jsDelivr ثم يُحفظان في ذاكرة المتصفح. وضع الأشخاص MODNet (نحو 7MB للنموذج، إضافة إلى مكتبة التشغيل أول مرة) الأفضل للبورتريه والشعر؛ الوضع العام U²-Netp (نحو 5MB) للمنتجات والأجسام البارزة في خلفيات معقدة، وحوافه قد تكون أقل دقة. النتيجة تعتمد على الصورة وليست مضمونة لكل مشهد. تنبيه: إذا تشابه لون الملابس أو الجسم مع لون الخلفية فقد تضعف الإزالة أو تختفي أجزاء من الحواف؛ جرّب صورة بخلفية مختلفة اللون بوضوح. وتنبيه التحميل: أول استخدام ثقيل، إذ قد يصل مجموع النموذج ومكتبة التشغيل إلى نحو 28MB ويأخذ وقتًا بحسب الاتصال، والمعالجة على الجوال أبطأ من الحاسوب؛ بعدها يُحفظان في ذاكرة المتصفح.",
-        "Two free open models run in your browser; your image is never uploaded. On first use only, the model downloads from Hugging Face and the library from jsDelivr, then both are cached. People mode MODNet (~7MB model, plus the runtime library on first use) is best for portraits and hair; general U²-Netp (~5MB) is for products and salient objects in complex backgrounds, with possibly rougher edges. Results depend on the image and are not guaranteed for every scene. Warning: if clothing or the subject is a similar colour to the background, removal may be weaker or parts of the edges may disappear; try a photo with a clearly different background colour. Download warning: first use is heavy — the model and runtime library together may total about 28MB and take time depending on your connection, and processing on a phone is slower than on a computer; afterwards both are cached in your browser.")}
+ ${note("نماذج مجانية مفتوحة تعمل داخل متصفحك وصورتك لا تُرفع أبدًا. الوضع الاحترافي ORMBG (IS-Net بدقة 1024، Apache-2.0) هو الأقوى للأشخاص والمنتجات والحيوانات والخلفيات المعقدة، لكن أول تحميل له ثقيل: نحو 56MB مع مكتبة التشغيل، ثم يُحفظ في متصفحك؛ والمعالجة على الجوال قد تأخذ نصف دقيقة أو أكثر بحسب الجهاز. الوضعان السريعان أخف تحميلًا: MODNet للبورتريه والشعر (نحو 7MB)، وU²-Netp العام للمنتجات والشعارات (نحو 5MB) وحوافه أقل دقة. بعد النموذج تُنقّى الحواف تلقائيًا على حواف صورتك الحقيقية وتُزال البقع والهالة اللونية. بصراحة: الشعارات والرسوم قد لا تنجح مع أي نموذج، وللخلفية الموحدة الأداة الخفيفة أدق. وإذا تشابه لون الجسم مع الخلفية فقد تضعف الإزالة في أي وضع.",
+        "Free open models run in your browser; your image is never uploaded. Professional mode ORMBG (IS-Net at 1024px, Apache-2.0) is the strongest for people, products, animals and complex backgrounds, but its first download is heavy: about 56MB with the runtime library, then cached in your browser; processing on a phone may take half a minute or more depending on the device. The fast modes download less: MODNet for portraits and hair (~7MB), and general U²-Netp for products and logos (~5MB) with rougher edges. After the model, edges are automatically refined onto your photo's real edges and specks and colour halo are removed. Honestly: logos and illustrations may fail with any model, and for solid backgrounds the light tool is more accurate. If the subject colour matches the background, removal may weaken in any mode.")}
  ${drop("aibgFile","image/*",false,"اختر صورة شخص أو منتج","Choose a photo of a person or product")}
  <div class="row"><div class="field"><label>${L("وضع الإزالة","Removal mode")}</label>
   <select id="aibgMode">
-   <option value="people">${t("أشخاص وبورتريه — MODNet","People & portraits — MODNet")}</option>
-   <option value="general">${t("عام: منتجات وأجسام وخلفيات معقدة — U²-Netp","General: products, objects, complex backgrounds — U²-Netp")}</option>
+   <option value="pro">${t("احترافي — ORMBG IS-Net 1024 (الأقوى، تحميل أول ثقيل)","Professional — ORMBG IS-Net 1024 (strongest, heavy first download)")}</option>
+   <option value="people">${t("سريع: أشخاص وبورتريه — MODNet","Fast: people & portraits — MODNet")}</option>
+   <option value="general">${t("سريع عام: منتجات وشعارات — U²-Netp","Fast general: products & logos — U²-Netp")}</option>
   </select></div>
   <div class="field"><label>${L("قوة الحواف","Edge strength")}: <span id="aibgEdgeVal">0</span></label>
   <input type="range" id="aibgEdge" min="-40" max="40" value="0"></div></div>
@@ -137,58 +138,157 @@ $("#aibgFile").addEventListener("change",async e=>{chosen(e.target);aibgBlob=nul
   const f=e.target.files[0];if(!f)return;
   try{aibgImg=await loadImg(f);drawPreview(aibgImg,$("#aibgSrc"))}catch(_){showMsg($("#aibgMsg"),t("تعذّرت قراءة الصورة.","Could not read the image."),false)}});
 $("#aibgEdge").addEventListener("input",e=>$("#aibgEdgeVal").textContent=e.target.value);
-async function modnetCut(file,progressId){
+/* Every mode returns a soft alpha matte {data:Float32Array,w,h};
+   one shared refinement then snaps it to the photo's real edges. */
+async function modnetAlpha(file,progressId){
   const pipe=await getPipe("background-removal","Xenova/modnet",progressId);
   const url=URL.createObjectURL(file);
-  try{const out=await pipe(url);const raw=Array.isArray(out)?out[0]:out;return rawToCanvas(raw)}
+  try{const out=await pipe(url),raw=Array.isArray(out)?out[0]:out;
+    const ch=raw.channels||4,alpha=new Float32Array(raw.width*raw.height);
+    for(let i=0;i<alpha.length;i++)alpha[i]=raw.data[i*ch+(ch>3?3:0)]/255;
+    return{data:alpha,w:raw.width,h:raw.height};}
   finally{URL.revokeObjectURL(url)}
 }
-let ortPromise=null,u2Session=null;
-async function u2netCut(img,progressId){
-  if(!ortPromise)ortPromise=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js";s.onload=res;s.onerror=()=>{ortPromise=null;s.remove();rej(new Error("ort-load"))};document.head.appendChild(s)});
+let ortPromise=null;const ortSessions={};
+async function loadOrt(){
+  if(!ortPromise)ortPromise=new Promise((res,rej)=>{const sc=document.createElement("script");
+    sc.src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js";
+    sc.onload=res;sc.onerror=()=>{ortPromise=null;sc.remove();rej(new Error("ort-load"))};
+    document.head.appendChild(sc)});
   await ortPromise;
   const ort=window.ort;if(!ort)throw new Error("ort");
   ort.env.wasm.wasmPaths="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
   ort.env.wasm.numThreads=1;
-  if(!u2Session){setP(progressId,15,t("جارٍ تحميل نموذج U²-Netp أول مرة…","Downloading U²-Netp model (first use)…"));
-    u2Session=await ort.InferenceSession.create("https://huggingface.co/Heliosoph/u2net-onnx/resolve/main/u2netp.onnx",{executionProviders:["wasm"]});}
-  const S=320,c=canvas(S,S),x=c.getContext("2d");x.drawImage(img,0,0,S,S);
-  const px=x.getImageData(0,0,S,S).data,mean=[.485,.456,.406],std=[.229,.224,.225],input=new Float32Array(3*S*S);
-  for(let i=0;i<S*S;i++)for(let ch=0;ch<3;ch++)input[ch*S*S+i]=((px[i*4+ch]/255)-mean[ch])/std[ch];
-  setP(progressId,70,t("جارٍ فصل الجسم عن الخلفية…","Separating subject from background…"));
-  const feeds={};feeds[u2Session.inputNames[0]]=new ort.Tensor("float32",input,[1,3,S,S]);
-  const out=await u2Session.run(feeds),mask=out[u2Session.outputNames[0]].data;
-  let mn=Infinity,mx=-Infinity;for(const v of mask){if(v<mn)mn=v;if(v>mx)mx=v}
-  const mc=canvas(S,S),mx2=mc.getContext("2d"),id=mx2.createImageData(S,S);
-  for(let i=0;i<S*S;i++){const a=Math.round(255*(mask[i]-mn)/Math.max(1e-6,mx-mn));id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=255;id.data[i*4+3]=a}
-  mx2.putImageData(id,0,0);
-  const full=canvas(img.naturalWidth,img.naturalHeight),fx=full.getContext("2d");
-  fx.drawImage(img,0,0);fx.globalCompositeOperation="destination-in";fx.imageSmoothingEnabled=true;fx.drawImage(mc,0,0,full.width,full.height);
-  return full;
+  return ort;
 }
-function adjustAlpha(c,edge){
-  if(!edge)return c;const x=c.getContext("2d"),id=x.getImageData(0,0,c.width,c.height);
-  for(let i=3;i<id.data.length;i+=4)id.data[i]=Math.max(0,Math.min(255,id.data[i]+edge*2));
+/* Download a model once with progress, then keep it in Cache Storage
+   so repeat visits skip the heavy first download. */
+async function fetchModel(url,progressId,label){
+  try{const cache=await caches.open("rozsh-models-v1"),hit=await cache.match(url);
+    if(hit)return new Uint8Array(await hit.arrayBuffer());}catch(_){}
+  const resp=await fetch(url);if(!resp.ok)throw new Error("model-download");
+  const total=Number(resp.headers.get("content-length"))||0;
+  const reader=resp.body.getReader(),chunks=[];let got=0;
+  for(;;){const{done,value}=await reader.read();if(done)break;
+    chunks.push(value);got+=value.length;
+    if(total)setP(progressId,5+Math.round(got/total*55),
+      label+" "+Math.round(got/total*100)+"%");}
+  const buf=new Uint8Array(got);let off=0;
+  for(const c of chunks){buf.set(c,off);off+=c.length}
+  try{const cache=await caches.open("rozsh-models-v1");
+    await cache.put(url,new Response(buf.slice(),{headers:{"Content-Type":"application/octet-stream"}}));}catch(_){}
+  return buf;
+}
+async function ortAlpha(img,progressId,cfg){
+  const ort=await loadOrt();
+  if(!ortSessions[cfg.key]){
+    setP(progressId,8,t("جارٍ تحميل النموذج أول مرة…","Downloading the model (first use)…"));
+    const buf=await fetchModel(cfg.url,progressId,
+      t("جارٍ تحميل النموذج أول مرة…","Downloading the model (first use)…"));
+    ortSessions[cfg.key]=await ort.InferenceSession.create(buf,{executionProviders:["wasm"]});
+  }
+  const session=ortSessions[cfg.key],S=cfg.size,c=canvas(S,S),x=c.getContext("2d",{willReadFrequently:true});
+  x.drawImage(img,0,0,S,S);
+  const px=x.getImageData(0,0,S,S).data,input=new Float32Array(3*S*S);
+  for(let i=0;i<S*S;i++)for(let ch=0;ch<3;ch++){
+    const v=px[i*4+ch]/255;
+    input[ch*S*S+i]=cfg.mean?(v-cfg.mean[ch])/cfg.std[ch]:v;}
+  setP(progressId,72,t("جارٍ فصل الجسم عن الخلفية… قد يستغرق وقتًا على الجوال","Separating subject from background… may take a while on phones"));
+  await new Promise(r=>setTimeout(r,30));
+  const feeds={};feeds[session.inputNames[0]]=new ort.Tensor("float32",input,[1,3,S,S]);
+  const out=await session.run(feeds),mask=out[session.outputNames[0]].data;
+  /* Raw sigmoid matte, no min-max stretch: stretching amplified noise
+     into ghost foreground whenever the subject filled the frame. */
+  const alpha=new Float32Array(S*S);
+  for(let i=0;i<S*S;i++)alpha[i]=Math.max(0,Math.min(1,mask[i]));
+  return{data:alpha,w:S,h:S};
+}
+const ORMBG={key:"ormbg",size:1024,mean:null,
+  url:"https://huggingface.co/onnx-community/ormbg-ONNX/resolve/main/onnx/model_quantized.onnx"};
+const U2NETP={key:"u2netp",size:320,mean:[.485,.456,.406],std:[.229,.224,.225],
+  url:"https://huggingface.co/Heliosoph/u2net-onnx/resolve/main/u2netp.onnx"};
+function alphaToCanvas(alpha){
+  const c=canvas(alpha.w,alpha.h),x=c.getContext("2d"),id=x.createImageData(alpha.w,alpha.h);
+  for(let i=0;i<alpha.data.length;i++){const v=Math.round(alpha.data[i]*255);
+    id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=255;id.data[i*4+3]=v;}
   x.putImageData(id,0,0);return c;
+}
+/* Composite original RGB (capped 3000px) with the refined matte:
+   guided edge snap at <=1600px, levels, speck/hole cleanup, halo removal. */
+function refineCutout(img,alpha,edge){
+  const BG=window.ROZSH_BG;
+  const scale=Math.min(1,3000/Math.max(img.naturalWidth,img.naturalHeight));
+  const w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
+  const src=canvas(w,h),sx=src.getContext("2d",{willReadFrequently:true});
+  sx.drawImage(img,0,0,w,h);
+  const id=sx.getImageData(0,0,w,h);
+  const ac=canvas(w,h),ax=ac.getContext("2d");
+  ax.imageSmoothingEnabled=true;ax.imageSmoothingQuality="high";
+  ax.drawImage(alphaToCanvas(alpha),0,0,w,h);
+  const ad=ax.getImageData(0,0,w,h).data;
+  let a=new Float32Array(w*h);
+  for(let i=0;i<a.length;i++)a[i]=ad[i*4+3]/255;
+  if(BG){
+    const gs=Math.min(1,1600/Math.max(w,h));
+    if(gs<1){const gw=Math.round(w*gs),gh=Math.round(h*gs);
+      const gc=canvas(gw,gh),gx=gc.getContext("2d",{willReadFrequently:true});
+      gx.drawImage(src,0,0,gw,gh);
+      const ga=new Float32Array(gw*gh);
+      for(let y=0;y<gh;y++)for(let x2=0;x2<gw;x2++)
+        ga[y*gw+x2]=a[Math.min(h-1,Math.floor(y/gs))*w+Math.min(w-1,Math.floor(x2/gs))];
+      const refined=BG.guidedRefine(gx.getImageData(0,0,gw,gh).data,gw,gh,ga);
+      const rc=canvas(gw,gh),rx=rc.getContext("2d"),rid=rx.createImageData(gw,gh);
+      for(let i=0;i<refined.length;i++){const v=Math.round(refined[i]*255);
+        rid.data[i*4]=rid.data[i*4+1]=rid.data[i*4+2]=255;rid.data[i*4+3]=v;}
+      rx.putImageData(rid,0,0);
+      ax.clearRect(0,0,w,h);ax.drawImage(rc,0,0,w,h);
+      const ad2=ax.getImageData(0,0,w,h).data;
+      for(let i=0;i<a.length;i++)a[i]=ad2[i*4+3]/255;
+    }else a=BG.guidedRefine(id.data,w,h,a);
+    a=BG.cleanupAlpha(BG.levelsAlpha(a,edge),w,h);
+    const clean=BG.decontaminate(id.data,w,h,a);
+    id.data.set(clean);
+  }
+  for(let i=0;i<a.length;i++)id.data[i*4+3]=Math.round(a[i]*255);
+  sx.putImageData(id,0,0);
+  return{canvas:src,capped:scale<1};
 }
 $("#aibgBtn").addEventListener("click",async()=>{
   const msg=$("#aibgMsg"),btn=$("#aibgBtn"),file=$("#aibgFile").files[0];
   if(!file||!aibgImg){showMsg(msg,t("اختر صورة أولًا.","Choose an image first."),false);return}
   btn.disabled=true;setP("aibgProgress",5,t("جارٍ تجهيز النموذج…","Preparing the model…"));
+  const mode=$("#aibgMode").value;
+  const names={pro:"ORMBG IS-Net",people:"MODNet",general:"U²-Netp"};
+  let usedMode=mode,fallback=false;
   try{
-    const mode=$("#aibgMode").value;
-    let cut=mode==="people"?await modnetCut(file,"aibgProgress"):await u2netCut(aibgImg,"aibgProgress");
-    cut=adjustAlpha(cut,Number($("#aibgEdge").value));
+    let alpha;
+    try{
+      alpha=mode==="pro"?await ortAlpha(aibgImg,"aibgProgress",ORMBG)
+        :mode==="people"?await modnetAlpha(file,"aibgProgress")
+        :await ortAlpha(aibgImg,"aibgProgress",U2NETP);
+    }catch(e){
+      if(mode==="general")throw e;
+      /* Heavy/failed model on this device: fall back to the light one
+         instead of leaving the user with nothing. */
+      fallback=true;usedMode="general";
+      setP("aibgProgress",20,t("تعذّر النموذج المختار على هذا الجهاز، أجرّب الوضع السريع العام…","Chosen model failed on this device, trying fast general mode…"));
+      alpha=await ortAlpha(aibgImg,"aibgProgress",U2NETP);
+    }
+    setP("aibgProgress",88,t("جارٍ تنقية الحواف وإزالة الهالة…","Refining edges and removing halo…"));
+    await new Promise(r=>setTimeout(r,30));
+    const{canvas:cut,capped}=refineCutout(aibgImg,alpha,Number($("#aibgEdge").value));
     const out=$("#aibgOut"),x=out.getContext("2d");x.clearRect(0,0,out.width,out.height);
     const s=Math.min(out.width/cut.width,out.height/cut.height,1),w=cut.width*s,h=cut.height*s;
     x.drawImage(cut,(out.width-w)/2,(out.height-h)/2,w,h);
     aibgBlob=await blobOf(cut,"image/png");
     $("#aibgDownload").disabled=!aibgBlob;
-    $("#aibgStats").innerHTML=stat(cut.width+"×"+cut.height,"أبعاد النتيجة","Result size")+stat(aibgBlob?fmtSize(aibgBlob.size):"—","حجم PNG","PNG size")+stat(mode==="people"?"MODNet":"U²-Netp","النموذج","Model");
+    $("#aibgStats").innerHTML=stat(cut.width+"×"+cut.height,"أبعاد النتيجة","Result size")+stat(aibgBlob?fmtSize(aibgBlob.size):"—","حجم PNG","PNG size")+stat(names[usedMode],"النموذج","Model")+(capped?stat("3000px","صُغّرت الصورة الكبيرة لهذا الحد","large image capped here"):"");
     setP("aibgProgress",100,t("اكتملت الإزالة ✓","Background removed ✓"));
-    showMsg(msg,t("تمت الإزالة داخل متصفحك. إن كانت الحواف ضعيفة جرّب الوضع الآخر أو قوة الحواف.","Done in your browser. If edges look weak, try the other mode or edge strength."),true);
+    showMsg(msg,fallback
+      ?t("تعذّر النموذج المختار على هذا الجهاز فاستخدمت الوضع السريع العام. جرّب الاحترافي على جهاز أقوى أو متصفح أحدث.","The chosen model failed on this device, so fast general mode was used. Try professional mode on a stronger device or newer browser.")
+      :t("تمت الإزالة داخل متصفحك مع تنقية الحواف. إن بقيت أجزاء خطأ جرّب وضعًا آخر أو حرّك قوة الحواف.","Done in your browser with edge refinement. If parts are still wrong, try another mode or adjust edge strength."),true);
   }catch(e){setP("aibgProgress",null);
-    showMsg(msg,t("تعذّر تشغيل النموذج على هذا الجهاز أو الاتصال. جرّب الوضع الآخر، أو أداة الخلفية الموحدة، أو متصفحًا أحدث.","The model could not run on this device or connection. Try the other mode, the solid-background tool, or a newer browser."),false);}
+    showMsg(msg,t("تعذّر تشغيل النماذج على هذا الجهاز أو الاتصال. جرّب أداة الخلفية الموحدة أو متصفحًا أحدث.","Models could not run on this device or connection. Try the solid-background tool or a newer browser."),false);}
   btn.disabled=false;
 });
 $("#aibgDownload").addEventListener("click",()=>{if(aibgBlob)downloadBlob(aibgBlob,"rozsh-ai-transparent.png")});
