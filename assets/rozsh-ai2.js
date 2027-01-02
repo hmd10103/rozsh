@@ -63,6 +63,7 @@ const whisperHTML=`
 </div>`;
 
 panelsEl.insertAdjacentHTML("beforeend",translateHTML+detectHTML+whisperHTML);
+if(window.ROZSH_TOOL&&document.getElementById("panel-"+window.ROZSH_TOOL)&&typeof openTool==="function")openTool(window.ROZSH_TOOL);
 
 /* shared loading */
 let tfPromise=null;

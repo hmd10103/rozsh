@@ -78,6 +78,7 @@ const gemsHTML=`
 </div></div>`;
 
 panelsEl.insertAdjacentHTML("beforeend",breakoutHTML+spaceHTML+gemsHTML);
+if(window.ROZSH_TOOL&&document.getElementById("panel-"+window.ROZSH_TOOL)&&typeof openTool==="function")openTool(window.ROZSH_TOOL);
 wireSound("bkSound");wireSound("spSound");wireSound("gmSound");
 
 function particles(list,x,y,color,n,speed){
