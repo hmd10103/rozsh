@@ -232,6 +232,8 @@ $("#filters").addEventListener("click",e=>{
   activeFilter=b.dataset.filter;
   $$("#filters .chip").forEach(c=>c.setAttribute("aria-pressed",c===b?"true":"false"));
   applyFilter(true);
+  const grid=$("#toolGrid");
+  if(grid){grid.style.scrollMarginTop="90px";const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;grid.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});}
 });
 function openTool(id){
   const tool=TOOLS.find(x=>x.id===id);if(!tool)return;
