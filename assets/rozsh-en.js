@@ -2,7 +2,7 @@
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let lang=window.ROZSH_LANG||localStorage.getItem("rozsh-lang")||"ar";
-const ROZSH_SLUGS={compress:"image-compress",convert:"image-convert",resize:"image-resize",crop:"image-crop",pdfmerge:"pdf-merge",pdfsplit:"pdf-split",imgpdf:"images-to-pdf",qr:"qr-generator",password:"password-generator",whatsapp:"whatsapp-link",signature:"e-signature",wordcount:"word-counter",invoice:"invoice-generator",cv:"cv-builder",memory:"memory-game",game2048:"2048-game",snake:"snake-game",tictactoe:"tic-tac-toe",sudoku:"sudoku",reaction:"reaction-test",ocr:"ocr",summarize:"text-summarizer",speech:"speech-to-text",bgremove:"background-remover",unit:"unit-converter",age:"age-calculator",color:"color-converter",json:"json-formatter",base64:"base64-converter",uuid:"uuid-generator",pdfcompress:"pdf-compress",aibg:"ai-background-remover",enhance:"image-enhancer",product:"product-description",aitranslate:"ai-translate",detect:"object-detection",whisper:"audio-transcribe",breakout:"breakout-game",space:"space-battle",gems:"gem-match",depth:"depth-map",segment:"image-segmentation",classify:"image-classify",similarity:"text-similarity",sentiment:"sentiment-analysis",textqa:"text-qa",racing:"racing-game",platform:"platform-game",tower:"tower-defense",fruit:"fruit-slice",bubble:"bubble-shooter",tank:"tank-battle"};
+const ROZSH_SLUGS={compress:"image-compress",convert:"image-convert",resize:"image-resize",crop:"image-crop",pdfmerge:"pdf-merge",pdfsplit:"pdf-split",imgpdf:"images-to-pdf",qr:"qr-generator",password:"password-generator",whatsapp:"whatsapp-link",signature:"e-signature",wordcount:"word-counter",invoice:"invoice-generator",cv:"cv-builder",memory:"memory-game",game2048:"2048-game",snake:"snake-game",tictactoe:"tic-tac-toe",sudoku:"sudoku",reaction:"reaction-test",ocr:"ocr",summarize:"text-summarizer",speech:"speech-to-text",bgremove:"background-remover",unit:"unit-converter",age:"age-calculator",color:"color-converter",json:"json-formatter",base64:"base64-converter",uuid:"uuid-generator",pdfcompress:"pdf-compress",aibg:"ai-background-remover",enhance:"image-enhancer",product:"product-description",aitranslate:"ai-translate",detect:"object-detection",whisper:"audio-transcribe",breakout:"breakout-game",space:"space-battle",gems:"gem-match",depth:"depth-map",segment:"image-segmentation",classify:"image-classify",similarity:"text-similarity",sentiment:"sentiment-analysis",textqa:"text-qa",racing:"racing-game",platform:"platform-game",tower:"tower-defense",fruit:"fruit-slice",bubble:"bubble-shooter",tank:"tank-battle",caption:"image-caption",findobj:"find-in-image",clipclass:"clip-classify",imgsim:"image-similarity",handwrite:"handwriting-ocr",soundclass:"sound-recognition",aisummarize:"ai-summarize-english",textclassify:"text-classify",emotion:"emotion-analysis",ner:"entity-extraction",semsearch:"semantic-search",pose:"pose-detection"};
 const t=(ar,en)=>lang==="ar"?ar:en;
 const ICONS={
  compress:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5"/></svg>',
@@ -79,9 +79,33 @@ const TOOLS=[
  {id:"tower",cat:"games",icon:"game",c1:"#8b5cf6",c2:"#ec4899",ar:"دفاع البرج",en:"Tower defense",dar:"ابنِ أبراجك واصدّ موجات الأعداء قبل وصولهم لقاعدتك.",den:"Build towers and stop enemy waves before they reach your base.",kw:"دفاع برج tower defense لعبة"},
  {id:"fruit",cat:"games",icon:"game",c1:"#f59e0b",c2:"#22c55e",ar:"تقطيع الفاكهة",en:"Fruit slice game",dar:"قطّع الفاكهة بالسحب واصنع الكومبو وتجنّب القنابل.",den:"Slice fruit by swiping, chain combos and avoid the bombs.",kw:"فاكهة تقطيع fruit slice لعبة"},
  {id:"bubble",cat:"games",icon:"game",c1:"#06b6d4",c2:"#8b5cf6",ar:"الفقاعات الملونة",en:"Bubble shooter",dar:"صوّب وأطلق الفقاعات وطابِق ثلاثًا من اللون نفسه لتفجيرها.",den:"Aim and shoot bubbles; match three of a colour to pop them.",kw:"فقاعات bubble shooter لعبة"},
- {id:"tank",cat:"games",icon:"game",c1:"#475569",c2:"#f59e0b",ar:"معركة الدبابات",en:"Tank battle",dar:"قُد دبابتك في الساحة ودمّر موجات الدبابات المعادية.",den:"Drive your tank in the arena and destroy enemy tank waves.",kw:"دبابات معركة tank battle لعبة"}
+ {id:"tank",cat:"games",icon:"game",c1:"#475569",c2:"#f59e0b",ar:"معركة الدبابات",en:"Tank battle",dar:"قُد دبابتك في الساحة ودمّر موجات الدبابات المعادية.",den:"Drive your tank in the arena and destroy enemy tank waves.",kw:"دبابات معركة tank battle لعبة"},
+ {id:"caption",cat:"ai",icon:"ai",c1:"#8b5cf6",c2:"#ec4899",ar:"وصف الصورة بالذكاء",en:"AI image caption",dar:"يصِف صورتك بجملة إنجليزية بنموذج ViT-GPT2 داخل متصفحك.",den:"Describes your image in an English sentence with ViT-GPT2 in your browser.",kw:"وصف صورة شرح caption describe image"},
+ {id:"findobj",cat:"ai",icon:"ai",c1:"#f59e0b",c2:"#ef4444",ar:"ابحث في الصورة بوصف",en:"Find in image by description",dar:"ابحث عن أي شيء تصفه بالإنجليزية داخل صورتك بنموذج OWL-ViT.",den:"Search for anything you describe in English inside your image with OWL-ViT.",kw:"بحث صورة وصف find object search owl"},
+ {id:"clipclass",cat:"ai",icon:"ai",c1:"#06b6d4",c2:"#2563eb",ar:"صنّف الصورة بتصنيفاتك",en:"Classify image with your labels",dar:"قارن صورتك بتصنيفات إنجليزية تختارها بنموذج CLIP داخل متصفحك.",den:"Compare your image against English labels you choose with CLIP in your browser.",kw:"تصنيف صورة clip تصنيفات classify labels"},
+ {id:"imgsim",cat:"ai",icon:"ai",c1:"#22c55e",c2:"#06b6d4",ar:"تشابه صورتين بالمعنى",en:"Image similarity by meaning",dar:"قارن صورتين بمعناهما البصري بنموذج CLIP داخل متصفحك.",den:"Compare two images by visual meaning with CLIP in your browser.",kw:"تشابه صورتين مقارنة similarity compare images"},
+ {id:"handwrite",cat:"ai",icon:"ai",c1:"#ec4899",c2:"#f59e0b",ar:"قراءة خط اليد الإنجليزي",en:"English handwriting reader",dar:"يقرأ خط اليد الإنجليزي ويحوّله نصًا بنموذج TrOCR داخل متصفحك.",den:"Reads English handwriting into text with TrOCR in your browser.",kw:"خط يد قراءة handwriting trocr"},
+ {id:"soundclass",cat:"ai",icon:"ai",c1:"#7c3aed",c2:"#06b6d4",ar:"التعرف على الأصوات",en:"Sound recognition",dar:"يتعرف على الأصوات في تسجيلك بنموذج AST داخل متصفحك.",den:"Recognises sounds in your recording with AST in your browser.",kw:"اصوات تعرف صوت sound audio recognition"},
+ {id:"aisummarize",cat:"ai",icon:"ai",c1:"#0ea5a4",c2:"#22c55e",ar:"تلخيص إنجليزي بالذكاء",en:"AI English summarizer",dar:"تلخيص توليدي حقيقي لنص إنجليزي بنموذج DistilBART داخل متصفحك.",den:"Real generative summary of English text with DistilBART in your browser.",kw:"تلخيص انجليزي summarize summary bart"},
+ {id:"textclassify",cat:"ai",icon:"ai",c1:"#2563eb",c2:"#8b5cf6",ar:"تصنيف نص بتصنيفاتك",en:"Classify text with your labels",dar:"صنّف نصًا إنجليزيًا بتصنيفات تختارها بنموذج MNLI داخل متصفحك.",den:"Classify English text with labels you choose using MNLI in your browser.",kw:"تصنيف نص text classify labels"},
+ {id:"emotion",cat:"ai",icon:"ai",c1:"#ec4899",c2:"#8b5cf6",ar:"تحليل المشاعر التفصيلي",en:"Detailed emotion analysis",dar:"28 شعورًا في نص إنجليزي بنموذج GoEmotions داخل متصفحك.",den:"28 emotions in English text with GoEmotions in your browser.",kw:"مشاعر عاطفة emotion feelings"},
+ {id:"ner",cat:"ai",icon:"ai",c1:"#f59e0b",c2:"#22c55e",ar:"استخراج الأسماء والجهات",en:"Name & entity extraction",dar:"يستخرج الأشخاص والجهات والأماكن من نص إنجليزي بنموذج BERT.",den:"Extracts people, organisations and places from English text with BERT.",kw:"اسماء جهات اماكن ner entities"},
+ {id:"semsearch",cat:"ai",icon:"ai",c1:"#06b6d4",c2:"#8b5cf6",ar:"بحث دلالي في نص طويل",en:"Semantic search in long text",dar:"ابحث بمعنى سؤالك في نص عربي أو إنجليزي بنموذج MiniLM.",den:"Search by your question's meaning in Arabic or English text with MiniLM.",kw:"بحث دلالي معنى semantic search"},
+ {id:"pose",cat:"ai",icon:"ai",c1:"#22c55e",c2:"#2563eb",ar:"رسم هيكل الجسم",en:"Body skeleton pose detection",dar:"يرسم هيكل جسم الشخص بـ33 نقطة بنموذج MediaPipe داخل متصفحك.",den:"Draws a person's body skeleton with 33 landmarks using MediaPipe in your browser.",kw:"هيكل جسم وضعية pose skeleton body"}
 ];
 const AI_TOOLS=[
+ {id:"caption",ar:"وصف الصورة بالذكاء",en:"AI image caption",dar:"يصِف صورتك بجملة إنجليزية بنموذج ViT-GPT2 داخل متصفحك.",den:"Describes your image in an English sentence with ViT-GPT2 in your browser.",c1:"#8b5cf6",c2:"#ec4899"},
+ {id:"findobj",ar:"ابحث في الصورة بوصف",en:"Find in image by description",dar:"ابحث عن أي شيء تصفه بالإنجليزية داخل صورتك بنموذج OWL-ViT.",den:"Search for anything you describe in English inside your image with OWL-ViT.",c1:"#f59e0b",c2:"#ef4444"},
+ {id:"clipclass",ar:"صنّف الصورة بتصنيفاتك",en:"Classify image with your labels",dar:"قارن صورتك بتصنيفات إنجليزية تختارها بنموذج CLIP داخل متصفحك.",den:"Compare your image against English labels you choose with CLIP in your browser.",c1:"#06b6d4",c2:"#2563eb"},
+ {id:"imgsim",ar:"تشابه صورتين بالمعنى",en:"Image similarity by meaning",dar:"قارن صورتين بمعناهما البصري بنموذج CLIP داخل متصفحك.",den:"Compare two images by visual meaning with CLIP in your browser.",c1:"#22c55e",c2:"#06b6d4"},
+ {id:"handwrite",ar:"قراءة خط اليد الإنجليزي",en:"English handwriting reader",dar:"يقرأ خط اليد الإنجليزي ويحوّله نصًا بنموذج TrOCR داخل متصفحك.",den:"Reads English handwriting into text with TrOCR in your browser.",c1:"#ec4899",c2:"#f59e0b"},
+ {id:"soundclass",ar:"التعرف على الأصوات",en:"Sound recognition",dar:"يتعرف على الأصوات في تسجيلك بنموذج AST داخل متصفحك.",den:"Recognises sounds in your recording with AST in your browser.",c1:"#7c3aed",c2:"#06b6d4"},
+ {id:"aisummarize",ar:"تلخيص إنجليزي بالذكاء",en:"AI English summarizer",dar:"تلخيص توليدي حقيقي لنص إنجليزي بنموذج DistilBART داخل متصفحك.",den:"Real generative summary of English text with DistilBART in your browser.",c1:"#0ea5a4",c2:"#22c55e"},
+ {id:"textclassify",ar:"تصنيف نص بتصنيفاتك",en:"Classify text with your labels",dar:"صنّف نصًا إنجليزيًا بتصنيفات تختارها بنموذج MNLI داخل متصفحك.",den:"Classify English text with labels you choose using MNLI in your browser.",c1:"#2563eb",c2:"#8b5cf6"},
+ {id:"emotion",ar:"تحليل المشاعر التفصيلي",en:"Detailed emotion analysis",dar:"28 شعورًا في نص إنجليزي بنموذج GoEmotions داخل متصفحك.",den:"28 emotions in English text with GoEmotions in your browser.",c1:"#ec4899",c2:"#8b5cf6"},
+ {id:"ner",ar:"استخراج الأسماء والجهات",en:"Name & entity extraction",dar:"يستخرج الأشخاص والجهات والأماكن من نص إنجليزي بنموذج BERT.",den:"Extracts people, organisations and places from English text with BERT.",c1:"#f59e0b",c2:"#22c55e"},
+ {id:"semsearch",ar:"بحث دلالي في نص طويل",en:"Semantic search in long text",dar:"ابحث بمعنى سؤالك في نص عربي أو إنجليزي بنموذج MiniLM.",den:"Search by your question's meaning in Arabic or English text with MiniLM.",c1:"#06b6d4",c2:"#8b5cf6"},
+ {id:"pose",ar:"رسم هيكل الجسم",en:"Body skeleton pose detection",dar:"يرسم هيكل جسم الشخص بـ33 نقطة بنموذج MediaPipe داخل متصفحك.",den:"Draws a person's body skeleton with 33 landmarks using MediaPipe in your browser.",c1:"#22c55e",c2:"#2563eb"},
  {id:"depth",ar:"خريطة عمق الصورة",en:"Image depth map",dar:"حوّل صورتك إلى خريطة عمق ملونة بنموذج ذكاء داخل متصفحك.",den:"Turn your photo into a colour depth map with an in-browser AI model.",c1:"#0ea5a4",c2:"#2563eb"},
  {id:"segment",ar:"تقسيم الصورة وتلوين عناصرها",en:"Image segmentation",dar:"يلوّن السماء والأرض والأشخاص والأشياء كلًا بلون داخل متصفحك.",den:"Colours sky, ground, people and objects each in its own colour, in your browser.",c1:"#ec4899",c2:"#8b5cf6"},
  {id:"classify",ar:"تصنيف الصورة",en:"Image classification",dar:"يتعرف على محتوى صورتك من ألف صنف ويعرض أقرب النتائج.",den:"Recognises your image content among a thousand classes with top matches.",c1:"#f59e0b",c2:"#ef4444"},
@@ -96,14 +120,18 @@ const AI_TOOLS=[
  {id:"product",ar:"مولد وصف منتج",en:"Product description generator",dar:"ثلاث نسخ وصف من نقاط منتجك، دون اختراع مواصفات.",den:"Three description versions from your points, inventing no specs.",c1:"#ec4899",c2:"#f43f5e"}
 ];
 /* Newest tools first: put each newly added tool id at the front of this list. */
-const TOOL_ORDER=["tank","bubble","fruit","tower","platform","racing","textqa","sentiment","similarity","classify","segment","depth","gems","space","breakout","whisper","detect","aitranslate","product","enhance","aibg","uuid","base64","json","color","age","unit","bgremove","speech","summarize","ocr","reaction","sudoku","tictactoe","snake","game2048","memory","cv","invoice","pdfcompress","wordcount","signature","whatsapp","password","qr","imgpdf","pdfsplit","pdfmerge","crop","resize","convert","compress"];
-const ORDERED_TOOLS=[...TOOL_ORDER.map(id=>TOOLS.find(x=>x.id===id)).filter(Boolean),...TOOLS.filter(x=>!TOOL_ORDER.includes(x.id))];
+const TOOL_ORDER=["pose","semsearch","ner","emotion","textclassify","aisummarize","soundclass","handwrite","imgsim","clipclass","findobj","caption","tank","bubble","fruit","tower","platform","racing","textqa","sentiment","similarity","classify","segment","depth","gems","space","breakout","whisper","detect","aitranslate","product","enhance","aibg","uuid","base64","json","color","age","unit","bgremove","speech","summarize","ocr","reaction","sudoku","tictactoe","snake","game2048","memory","cv","invoice","pdfcompress","wordcount","signature","whatsapp","password","qr","imgpdf","pdfsplit","pdfmerge","crop","resize","convert","compress"];
+const BASE_ORDERED_TOOLS=[...TOOL_ORDER.map(id=>TOOLS.find(x=>x.id===id)).filter(Boolean),...TOOLS.filter(x=>!TOOL_ORDER.includes(x.id))];
+function toolUses(){try{return JSON.parse(localStorage.getItem("rozsh-tool-uses")||"{}")}catch(e){return{}}}
+function recordToolUse(id){try{const u=toolUses();u[id]=(u[id]||0)+1;localStorage.setItem("rozsh-tool-uses",JSON.stringify(u))}catch(e){}}
+/* Most-used first: actual opens recorded on this device; ties keep newest-first order. */
+const ORDERED_TOOLS=[...BASE_ORDERED_TOOLS].sort((a,b)=>(toolUses()[b.id]||0)-(toolUses()[a.id]||0));
 const PAGE_SIZE=12;
 let currentPage=1;
 const fmtNum=n=>lang==="ar"?String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]):String(n);
 const toolCountLabel=n=>lang==="ar"?(n===1?"أداة واحدة":n===2?"أداتان":fmtNum(n)+(n>=3&&n<=10?" أدوات":" أداة")):n+(n===1?" tool":" tools");
 
-const AI_PAGE_SIZE=6;
+const AI_PAGE_SIZE=12;
 let aiPage=1;
 function renderAiCards(){
   const grid=$("#aiGrid");if(!grid)return;
@@ -150,7 +178,7 @@ function renderCards(){
   renderAiCards();
   applyFilter();
 }
-let activeFilter="all";
+let activeFilter="popular";
 function paginationNav(){
   if(window.ROZSH_TOOL)return null;
   let nav=$("#toolPagination");
@@ -172,7 +200,7 @@ function paginationNav(){
 function applyFilter(resetPage){
   if(resetPage)currentPage=1;
   const q=$("#searchInput").value.trim().toLowerCase();
-  const matched=$$(".tool-card").filter(c=>(activeFilter==="all"||c.dataset.cat===activeFilter)&&(!q||c.dataset.kw.includes(q)));
+  const matched=$$(".tool-card").filter(c=>(activeFilter==="popular"||activeFilter==="all"||c.dataset.cat===activeFilter)&&(!q||c.dataset.kw.includes(q)));
   const totalPages=Math.max(1,Math.ceil(matched.length/PAGE_SIZE));
   currentPage=Math.min(Math.max(1,currentPage),totalPages);
   const start=(currentPage-1)*PAGE_SIZE;
@@ -200,6 +228,7 @@ $("#filters").addEventListener("click",e=>{
 });
 function openTool(id){
   const tool=TOOLS.find(x=>x.id===id);if(!tool)return;
+  if(window.ROZSH_TOOL===id&&!window.__rozshUseCounted){window.__rozshUseCounted=true;recordToolUse(id)}
   $("#wsTitle").textContent=lang==="ar"?tool.ar:tool.en;
   $("#wsDesc").textContent=lang==="ar"?tool.dar:tool.den;
   $$(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+id));
@@ -220,10 +249,10 @@ function downloadBlob(blob,name){
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 
-const L=(ar,en)=>`<span data-en="${en}">${en}</span>`;
+const L=(ar,en)=>`<span data-ar="${ar}" data-en="${en}">${lang==="ar"?ar:en}</span>`;
 const drop=(id,accept,multiple,ar,en)=>`
  <label class="drop" tabindex="0"><b>${L(ar,en)}</b>
- <span data-en="Tap to choose from your device — the file is never uploaded">Tap to choose from your device — the file is never uploaded</span>
+ <span data-ar="اضغط للاختيار من جهازك — لن يُرفع الملف لأي مكان" data-en="Tap to choose from your device — the file is never uploaded">${lang==="ar"?"اضغط للاختيار من جهازك — لن يُرفع الملف لأي مكان":"Tap to choose from your device — the file is never uploaded"}</span>
  <input type="file" id="${id}" accept="${accept}" ${multiple?"multiple":""}></label>
  <ul class="file-list" id="${id}List"></ul>`;
 const imgResult=id=>`<div class="result" id="${id}Result"><img class="preview" id="${id}Preview" alt="">
@@ -263,9 +292,9 @@ $("#panels").innerHTML=`
  ${drop("crpFile","image/*",false,"اختر صورة لقصها","Choose an image to crop")}
  <div class="field"><label>${L("نسبة القص (من المنتصف)","Crop ratio (from center)")}</label>
   <select id="crpRatio">
-   <option value="1" data-en="Square 1:1 — posts">Square 1:1 — posts</option>
+   <option value="1" data-ar="مربع 1:1 — منشورات" data-en="Square 1:1 — posts">مربع 1:1 — منشورات</option>
    <option value="0.8">4:5</option><option value="1.7778">16:9</option>
-   <option value="0.5625" data-en="Vertical 9:16 — stories">Vertical 9:16 — stories</option>
+   <option value="0.5625" data-ar="عمودي 9:16 — قصص" data-en="Vertical 9:16 — stories">عمودي 9:16 — قصص</option>
    <option value="1.91">1.91:1</option>
   </select></div>
  <button class="btn" type="button" id="crpBtn">${L("اقصص الصورة","Crop image")}</button>
@@ -287,7 +316,7 @@ $("#panels").innerHTML=`
  ${drop("ipdFiles","image/*",true,"اختر صورًا لتحويلها إلى PDF","Choose images to turn into PDF")}
  <div class="field"><label>${L("مقاس الصفحة","Page size")}</label>
   <select id="ipdSize">
-   <option value="fit" data-en="Fit each image">Fit each image</option>
+   <option value="fit" data-ar="حسب مقاس كل صورة" data-en="Fit each image">حسب مقاس كل صورة</option>
    <option value="a4">A4</option></select></div>
  <button class="btn" type="button" id="ipdBtn">${L("أنشئ PDF وحمّله","Create & download PDF")}</button>
  <div class="msg" id="ipdMsg"></div>
@@ -336,9 +365,9 @@ $("#panels").innerHTML=`
 <div class="panel" id="panel-signature">
  <div class="row">
   <div class="field"><label>${L("لون القلم","Pen color")}</label>
-   <select id="sigColor"><option value="#111827" data-en="Black">Black</option>
-   <option value="#1d4ed8" data-en="Blue">Blue</option>
-   <option value="#7c3aed" data-en="Purple">Purple</option></select></div>
+   <select id="sigColor"><option value="#111827" data-ar="أسود" data-en="Black">أسود</option>
+   <option value="#1d4ed8" data-ar="أزرق" data-en="Blue">أزرق</option>
+   <option value="#7c3aed" data-ar="بنفسجي" data-en="Purple">بنفسجي</option></select></div>
   <div class="field"><label>${L("سماكة القلم","Pen width")}</label>
    <input type="range" id="sigWidth" min="1" max="8" value="3"></div>
  </div>
